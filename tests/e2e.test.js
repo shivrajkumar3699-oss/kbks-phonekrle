@@ -1,0 +1,209 @@
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { WebSocket } = require('ws');
+const { createAppServer } = require('../src/server');
+
+async function jsonFetch(baseUrl, route, { method = 'GET', token, body } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${baseUrl}${route}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json();
+  return { status: res.status, data };
+}
+
+function connectWs(wsUrl, token) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`${wsUrl}?token=${encodeURIComponent(token)}`);
+    const inbox = [];
+    const waiters = [];
+
+    ws.on('message', (raw) => {
+      const msg = JSON.parse(raw.toString());
+      const idx = waiters.findIndex((w) => w.predicate(msg));
+      if (idx >= 0) {
+        const [waiter] = waiters.splice(idx, 1);
+        clearTimeout(waiter.timer);
+        waiter.resolve(msg);
+      } else {
+        inbox.push(msg);
+      }
+    });
+
+    ws.waitFor = (predicate, timeoutMs = 4000) => {
+      const existingIdx = inbox.findIndex(predicate);
+      if (existingIdx >= 0) {
+        return Promise.resolve(inbox.splice(existingIdx, 1)[0]);
+      }
+      return new Promise((res, rej) => {
+        const timer = setTimeout(() => {
+          const i = waiters.findIndex((w) => w.resolve === res);
+          if (i >= 0) waiters.splice(i, 1);
+          rej(new Error('Timed out waiting for WebSocket message'));
+        }, timeoutMs);
+        waiters.push({ predicate, resolve: res, reject: rej, timer });
+      });
+    };
+
+    ws.once('open', () => resolve(ws));
+    ws.once('error', reject);
+  });
+}
+
+async function run() {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kbks-test-'));
+  const localDbPath = path.join(tmpDir, 'test-db.json');
+
+  const srv = await createAppServer({
+    port: 0,
+    databaseUrl: '',
+    localFilePath: localDbPath,
+    jwtSecret: 'test-secret-kbks'
+  });
+
+  const baseUrl = `http://127.0.0.1:${srv.port}`;
+  const wsUrl = `ws://127.0.0.1:${srv.port}/ws`;
+
+  let wsA;
+  let wsB;
+
+  try {
+    // 1. Health check
+    const health = await jsonFetch(baseUrl, '/api/health');
+    assert.strictEqual(health.status, 200);
+    assert.strictEqual(health.data.ok, true);
+    assert.strictEqual(health.data.app, 'KBKS PHONEKRLE');
+    assert.strictEqual(health.data.dbMode, 'local');
+
+    // 2. Sign up User A and User B
+    const signupA = await jsonFetch(baseUrl, '/api/auth/signup', {
+      method: 'POST',
+      body: { username: 'Shivraj_01', password: 'secret123' }
+    });
+    assert.strictEqual(signupA.status, 201);
+    assert.strictEqual(signupA.data.user.username, 'Shivraj_01');
+
+    // Duplicate username rejected (case-insensitive)
+    const dupA = await jsonFetch(baseUrl, '/api/auth/signup', {
+      method: 'POST',
+      body: { username: 'shivraj_01', password: 'secret123' }
+    });
+    assert.strictEqual(dupA.status, 409);
+
+    const signupB = await jsonFetch(baseUrl, '/api/auth/signup', {
+      method: 'POST',
+      body: { username: 'Dost_02', password: 'mypassword' }
+    });
+    assert.strictEqual(signupB.status, 201);
+
+    // 3. Re-login test (simulating app delete & reinstall -> login with old credentials)
+    const reloginA = await jsonFetch(baseUrl, '/api/auth/login', {
+      method: 'POST',
+      body: { username: 'shivraj_01', password: 'secret123' }
+    });
+    assert.strictEqual(reloginA.status, 200);
+    const tokenA = reloginA.data.token;
+    const tokenB = signupB.data.token;
+    const userA = reloginA.data.user;
+    const userB = signupB.data.user;
+
+    // 4. ICE config check: Google STUN + Metered TURN, zero Cloudflare
+    const ice = await jsonFetch(baseUrl, '/api/ice-config', { token: tokenA });
+    assert.strictEqual(ice.status, 200);
+    const urls = ice.data.iceServers.flatMap((s) => (Array.isArray(s.urls) ? s.urls : [s.urls]));
+    assert(urls.some((u) => u.includes('stun.l.google.com')));
+    assert(urls.some((u) => u.includes('openrelay.metered.ca')));
+    assert(!urls.some((u) => u.toLowerCase().includes('cloudflare')));
+
+    // 5. Connect WebSockets
+    wsA = await connectWs(wsUrl, tokenA);
+    await wsA.waitFor((m) => m.type === 'connected');
+    wsB = await connectWs(wsUrl, tokenB);
+    await wsB.waitFor((m) => m.type === 'connected');
+
+    // 6. Non-friend call should be blocked
+    wsA.send(JSON.stringify({ type: 'call-offer', toUserId: userB.id, callType: 'video', sdp: { type: 'offer', sdp: 'fake' } }));
+    const blocked = await wsA.waitFor((m) => m.type === 'call-error');
+    assert.strictEqual(blocked.reason, 'not-friends');
+
+    // 7. Search username & send friend request
+    const search = await jsonFetch(baseUrl, '/api/users/search?q=dost', { token: tokenA });
+    assert.strictEqual(search.status, 200);
+    assert.strictEqual(search.data.users.length, 1);
+    assert.strictEqual(search.data.users[0].username, 'Dost_02');
+    assert.strictEqual(search.data.users[0].relation, 'none');
+
+    const reqFriend = await jsonFetch(baseUrl, '/api/friends/request', {
+      method: 'POST',
+      token: tokenA,
+      body: { targetUserId: userB.id }
+    });
+    assert.strictEqual(reqFriend.status, 200);
+    assert.strictEqual(reqFriend.data.status, 'pending');
+
+    const notif = await wsB.waitFor((m) => m.type === 'friend-request-received');
+    assert.strictEqual(notif.fromUser.username, 'Shivraj_01');
+
+    // 8. Accept friend request
+    const accept = await jsonFetch(baseUrl, '/api/friends/respond', {
+      method: 'POST',
+      token: tokenB,
+      body: { requestId: reqFriend.data.requestId, action: 'accept' }
+    });
+    assert.strictEqual(accept.status, 200);
+    await wsA.waitFor((m) => m.type === 'friend-request-accepted');
+
+    const friendsA = await jsonFetch(baseUrl, '/api/friends', { token: tokenA });
+    assert.strictEqual(friendsA.data.friends.length, 1);
+    assert.strictEqual(friendsA.data.friends[0].online, true);
+
+    // 9. Video/Voice WebRTC signaling flow between friends
+    wsA.send(JSON.stringify({
+      type: 'call-offer',
+      toUserId: userB.id,
+      callType: 'video',
+      sdp: { type: 'offer', sdp: 'v=0-mock-offer' }
+    }));
+    const incoming = await wsB.waitFor((m) => m.type === 'incoming-call');
+    assert.strictEqual(incoming.fromUsername, 'Shivraj_01');
+    assert.strictEqual(incoming.callType, 'video');
+
+    wsB.send(JSON.stringify({
+      type: 'call-answer',
+      toUserId: userA.id,
+      sdp: { type: 'answer', sdp: 'v=0-mock-answer' }
+    }));
+    const answer = await wsA.waitFor((m) => m.type === 'call-answer');
+    assert.strictEqual(answer.sdp.sdp, 'v=0-mock-answer');
+
+    wsA.send(JSON.stringify({
+      type: 'ice-candidate',
+      toUserId: userB.id,
+      candidate: { candidate: 'candidate:1 1 UDP 2122252543 1.2.3.4 50000 typ host' }
+    }));
+    const cand = await wsB.waitFor((m) => m.type === 'ice-candidate');
+    assert(cand.candidate.candidate.includes('candidate:1'));
+
+    wsB.send(JSON.stringify({ type: 'call-end', toUserId: userA.id }));
+    const ended = await wsA.waitFor((m) => m.type === 'call-end');
+    assert.strictEqual(ended.fromUserId, userB.id);
+
+    console.log('ALL E2E TESTS PASSED!');
+  } finally {
+    if (wsA) wsA.close();
+    if (wsB) wsB.close();
+    await srv.shutdown();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+run().catch((err) => {
+  console.error('E2E test failed:', err);
+  process.exit(1);
+});

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KBKS PHONEKRLE — Kabhi Bhi Kahi Se Phone Karle</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- AUTH SCREEN -->
+  <main id="authView" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-badge" aria-hidden="true">📞</div>
+        <div>
+          <h1>KBKS PHONEKRLE</h1>
+          <p class="tagline">Kabhi Bhi Kahi Se Phone Karle</p>
+        </div>
+      </div>
+
+      <p class="intro-note">
+        Bina SIM ke sirf Internet / Wi-Fi par HD Voice &amp; Video Call. Account create karein ya dobara login karein.
+      </p>
+
+      <div class="tab-switch" role="tablist">
+        <button id="tabLogin" class="tab-btn active" type="button" role="tab" aria-selected="true">Login</button>
+        <button id="tabSignup" class="tab-btn" type="button" role="tab" aria-selected="false">Sign Up</button>
+      </div>
+
+      <form id="authForm" class="auth-form" autocomplete="on">
+        <label class="field">
+          <span>Username</span>
+          <input
+            id="authUsername"
+            type="text"
+            name="username"
+            placeholder="e.g. rahul_99"
+            minlength="3"
+            maxlength="24"
+            autocomplete="username"
+            required
+          />
+          <small class="hint">3–24 characters (letters, numbers, _ ya .)</small>
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input
+            id="authPassword"
+            type="password"
+            name="password"
+            placeholder="Kam se kam 4 characters"
+            minlength="4"
+            maxlength="72"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+
+        <div id="authError" class="error-banner hidden" role="alert"></div>
+
+        <button id="authSubmitBtn" class="primary-btn" type="submit">Login Karein</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="mini-logo" aria-hidden="true">📞</div>
+        <div>
+          <div class="app-name">KBKS PHONEKRLE</div>
+          <div class="user-sub">
+            <span id="meUsername">@user</span>
+            <span class="dot-sep">•</span>
+            <span id="wsStatus" class="status-pill connecting">Connecting...</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="installBtn" class="ghost-btn hidden" type="button" title="Install App">📲 Install</button>
+        <button id="logoutBtn" class="ghost-btn danger" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- SEARCH FRIENDS -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Dost Search Karein</h2>
+          <span class="panel-sub">Username daalkar friend request bhejein</span>
+        </div>
+        <div class="search-bar">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Username likhein (jaise: amit, rohit...)"
+            autocomplete="off"
+          />
+          <button id="searchClearBtn" class="icon-clear hidden" type="button" aria-label="Clear search">✕</button>
+        </div>
+        <div id="searchResults" class="list-stack"></div>
+      </section>
+
+      <!-- INCOMING REQUESTS -->
+      <section id="incomingSection" class="panel hidden">
+        <div class="panel-header">
+          <h2>Friend Requests <span id="incomingBadge" class="count-badge">0</span></h2>
+        </div>
+        <div id="incomingList" class="list-stack"></div>
+      </section>
+
+      <!-- FRIENDS LIST -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Aapke Friends <span id="friendsBadge" class="count-badge muted">0</span></h2>
+          <button id="refreshBtn" class="link-btn" type="button">↻ Refresh</button>
+        </div>
+        <div id="friendsList" class="list-stack"></div>
+      </section>
+
+      <!-- OUTGOING REQUESTS -->
+      <section id="outgoingSection" class="panel hidden">
+        <div class="panel-header">
+          <h2>Bheji Hui Requests</h2>
+        </div>
+        <div id="outgoingList" class="list-stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- INCOMING CALL OVERLAY -->
+  <section id="incomingCallOverlay" class="call-overlay hidden" aria-modal="true" role="dialog">
+    <div class="ring-card">
+      <div class="pulse-avatar" id="incomingAvatar">K</div>
+      <p id="incomingCallLabel" class="call-subtitle">Incoming Video Call...</p>
+      <h2 id="incomingCallerName" class="caller-title">@friend</h2>
+      <div class="ring-actions">
+        <button id="declineCallBtn" class="round-action reject" type="button">
+          <span>✕</span>
+          <small>Decline</small>
+        </button>
+        <button id="acceptCallBtn" class="round-action accept" type="button">
+          <span>📞</span>
+          <small>Accept</small>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVE CALL OVERLAY -->
+  <section id="activeCallOverlay" class="active-call hidden" aria-modal="true" role="dialog">
+    <div class="call-stage">
+      <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+
+      <div id="voiceStage" class="voice-stage hidden">
+        <div class="pulse-avatar big" id="activePeerAvatar">K</div>
+        <h2 id="activePeerName">@friend</h2>
+        <p id="activeCallState" class="call-state-text">Calling...</p>
+        <p id="callTimer" class="call-timer">00:00</p>
+      </div>
+
+      <div class="call-top-hud">
+        <div class="hud-peer">
+          <strong id="hudPeerName">@friend</strong>
+          <span id="hudStatus">Connecting...</span>
+        </div>
+        <span id="hudTimer" class="hud-timer">00:00</span>
+      </div>
+
+      <video id="localVideo" class="local-video mirrored" autoplay muted playsinline></video>
+    </div>
+
+    <div class="call-controls">
+      <button id="toggleMicBtn" class="ctrl-btn" type="button" title="Mute/Unmute">
+        <span class="ctrl-icon">🎤</span>
+        <span class="ctrl-label">Mic On</span>
+      </button>
+      <button id="toggleCamBtn" class="ctrl-btn" type="button" title="Camera On/Off">
+        <span class="ctrl-icon">📹</span>
+        <span class="ctrl-label">Cam On</span>
+      </button>
+      <button id="flipCamBtn" class="ctrl-btn" type="button" title="Flip Camera">
+        <span class="ctrl-icon">🔄</span>
+        <span class="ctrl-label">Flip</span>
+      </button>
+      <button id="hangupBtn" class="ctrl-btn hangup" type="button" title="End Call">
+        <span class="ctrl-icon">📵</span>
+        <span class="ctrl-label">End</span>
+      </button>
+    </div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
