@@ -465,6 +465,8 @@
   let remoteStream = null;
   let callState = null;
   let pendingOffer = null;
+  let autoAcceptFromUserId = null;
+  let autoAcceptExpireTimer = null;
   let pendingIceCandidates = [];
   let micEnabled = true;
   let camEnabled = true;
@@ -506,6 +508,9 @@
 
   function saveNicknames() {
     localStorage.setItem(NICKNAMES_KEY, JSON.stringify(nicknamesMap));
+    try {
+      window.KBKSAndroid?.syncNicknames?.(JSON.stringify(nicknamesMap));
+    } catch {}
   }
 
   function triggerHaptic(ms = 10) {
@@ -974,7 +979,8 @@
       els.meUsername.textContent = `@${currentUser.username}`;
       els.meAvatar.textContent = getAvatarInitial(currentUser.username);
       try {
-        window.KBKSAndroid?.onLoggedIn?.(currentUser.username);
+        window.KBKSAndroid?.onLoggedIn?.(currentUser.username, token);
+        window.KBKSAndroid?.syncNicknames?.(JSON.stringify(nicknamesMap));
       } catch {}
     }
     refreshAndroidPermissionUI();
@@ -1412,7 +1418,7 @@
       connectWebSocket();
     } else if (ws.readyState === WebSocket.OPEN) {
       try {
-        ws.send(JSON.stringify({ type: 'ping' }));
+        ws.send(JSON.stringify({ type: 'sync-pending-call' }));
       } catch {
         connectWebSocket();
       }
@@ -1643,6 +1649,12 @@
     if (pendingOffer && pendingOffer.fromUserId === msg.fromUserId) return;
 
     pendingOffer = msg;
+    if (autoAcceptFromUserId && Number(autoAcceptFromUserId) === Number(msg.fromUserId)) {
+      autoAcceptFromUserId = null;
+      clearTimeout(autoAcceptExpireTimer);
+      acceptPendingOfferNow();
+      return;
+    }
     const display = getDisplayName(msg.fromUserId, msg.fromUsername);
     const hasNick = Boolean(nicknamesMap[String(msg.fromUserId)]?.trim());
 
@@ -1690,7 +1702,7 @@
     }, 1000);
   }
 
-  els.acceptCallBtn.addEventListener('click', async () => {
+  async function acceptPendingOfferNow() {
     if (!pendingOffer) return;
     const offerMsg = pendingOffer;
     pendingOffer = null;
@@ -1736,7 +1748,9 @@
       wsSend({ type: 'call-reject', toUserId: offerMsg.fromUserId });
       cleanupCallUI();
     }
-  });
+  }
+
+  els.acceptCallBtn.addEventListener('click', acceptPendingOfferNow);
 
   els.declineCallBtn.addEventListener('click', () => {
     if (!pendingOffer) return;
@@ -1744,7 +1758,20 @@
     cleanupCallUI();
   });
 
-  window.__kbksAcceptCall = () => els.acceptCallBtn.click();
+  window.__kbksAcceptCall = (fromUserId) => {
+    if (pendingOffer) {
+      acceptPendingOfferNow();
+      return;
+    }
+    if (fromUserId) {
+      autoAcceptFromUserId = Number(fromUserId);
+      clearTimeout(autoAcceptExpireTimer);
+      autoAcceptExpireTimer = setTimeout(() => {
+        autoAcceptFromUserId = null;
+      }, 12000);
+      ensureSocketAliveOnWake();
+    }
+  };
   window.__kbksDeclineCall = () => els.declineCallBtn.click();
 
   async function handleCallAnswer(msg) {

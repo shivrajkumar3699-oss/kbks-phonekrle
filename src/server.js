@@ -425,8 +425,30 @@ async function createAppServer(options = {}) {
         return;
       }
 
-      if (msg.type === 'ping') {
-        ws.send(JSON.stringify({ type: 'pong' }));
+      if (msg.type === 'ping' || msg.type === 'sync-pending-call') {
+        if (msg.type === 'ping') ws.send(JSON.stringify({ type: 'pong' }));
+        const pendingForMe = pendingCalls.get(userId);
+        if (pendingForMe && pendingForMe.expiresAt > Date.now()) {
+          ws.send(
+            JSON.stringify({
+              type: 'incoming-call',
+              fromUserId: pendingForMe.fromUserId,
+              fromUsername: pendingForMe.fromUsername,
+              callType: pendingForMe.callType,
+              sdp: pendingForMe.sdp,
+              remainingMs: Math.max(1000, pendingForMe.expiresAt - Date.now())
+            })
+          );
+          for (const candidate of pendingForMe.iceCandidates) {
+            ws.send(
+              JSON.stringify({
+                type: 'ice-candidate',
+                fromUserId: pendingForMe.fromUserId,
+                candidate
+              })
+            );
+          }
+        }
         return;
       }
 
@@ -560,6 +582,16 @@ async function createAppServer(options = {}) {
             type: msg.type,
             fromUserId: userId
           });
+          // Sync call-reject/end across any other sockets belonging to userId (e.g. WebView <-> Native service)
+          const mySet = userSockets.get(userId);
+          if (mySet) {
+            const syncRaw = JSON.stringify({ type: 'call-cancel', fromUserId: targetId, reason: 'handled-elsewhere' });
+            for (const otherWs of mySet) {
+              if (otherWs !== ws && otherWs.readyState === WebSocket.OPEN) {
+                otherWs.send(syncRaw);
+              }
+            }
+          }
           break;
         }
 
