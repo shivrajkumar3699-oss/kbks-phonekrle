@@ -1,6 +1,8 @@
 (() => {
   const TOKEN_KEY = 'kbks_phonekrle_token';
   const USER_KEY = 'kbks_phonekrle_user';
+  const FRIENDS_CACHE_KEY = 'kbks_pk_friends_cache';
+  const NICKNAMES_KEY = 'kbks_pk_nicknames_v1';
   const LANG_KEY = 'kbks_pk_lang';
   const THEME_KEY = 'kbks_pk_theme';
   const RINGTONE_KEY = 'kbks_pk_ringtone';
@@ -26,18 +28,16 @@
       passwordPlaceholder: 'At least 4 characters',
       loginBtn: 'Sign In',
       signupBtn: 'Create Account',
-      account: 'Account',
+      account: 'Signed In As',
       logout: 'Logout',
-      theme: 'Theme',
+      theme: 'Appearance',
       dark: 'Dark',
       light: 'Light',
       auto: 'System',
       language: 'Language',
-      ringtone: 'Ringtone',
-      tapChange: 'Tap to change',
       searchTitle: 'Find Friends',
       searchSub: 'Search by username',
-      searchPlaceholder: 'Type username (e.g. amit, rohit...)',
+      searchPlaceholder: 'Search username...',
       incomingTitle: 'Friend Requests',
       friendsTitle: 'Friends',
       outgoingTitle: 'Sent Requests',
@@ -58,8 +58,8 @@
       reconnecting: 'Reconnecting...',
       ringing: 'Ringing...',
       connected: 'Connected',
-      incomingVideo: 'Incoming Video Call...',
-      incomingVoice: 'Incoming Voice Call...',
+      incomingVideo: 'Incoming Video Call',
+      incomingVoice: 'Incoming Voice Call',
       micOn: 'Mic On',
       muted: 'Muted',
       camOn: 'Cam On',
@@ -68,20 +68,37 @@
       record: 'Record',
       recording: 'Stop Rec',
       end: 'End',
-      settingsTitle: 'Ringtone & Audio',
-      ringtoneSection: 'Choose Call Ringtone',
+      settingsTitle: 'Settings',
+      ringtoneSection: 'Call Ringtone',
       preview: 'Play',
       stop: 'Stop',
       uploadCustomRingtone: '＋ Upload Custom Ringtone from Device',
-      customRingActive: (name) => `Custom ringtone saved on device: ${name}`,
+      customRingActive: (name) => `Saved on device: ${name}`,
+      permTitle: 'Enable Full-Screen Incoming Calls',
+      permDesc: 'Allow Display Over Apps & No Battery Restriction so calls pop up even when screen is off.',
+      permBtn: 'Allow',
+      settingsPermTitle: 'Background Call Permissions',
+      settingsPermBtn: 'Grant Display Over Apps & Battery Access',
+      aboutTitle: 'About',
+      createdBy: 'Created by',
+      publishedOn: 'Published on',
+      latestUpdate: 'Latest update on',
+      version: 'Version',
+      editNicknameTitle: 'Set Friend Nickname',
+      nicknameHint: 'Supports English, हिन्दी & Emojis (saved on this device)',
+      nicknamePlaceholder: 'e.g. भाई ❤️, Bestie...',
+      clearNickname: 'Reset',
+      saveNickname: 'Save Nickname',
+      nicknameSaved: 'Nickname saved!',
+      nicknameReset: 'Nickname reset to username.',
       welcome: (u) => `Welcome, @${u}!`,
       loggedOut: 'Logged out.',
       reqAcceptedToast: 'Friend request accepted!',
       reqDeclinedToast: 'Friend request declined.',
       reqSentToast: (u) => `Friend request sent to @${u}!`,
       nowFriendsToast: (u) => `@${u} is now your friend!`,
-      confirmUnfriend: (u) => `Remove @${u} from friends?`,
-      friendRemoved: (u) => `Removed @${u}.`,
+      confirmUnfriend: (u) => `Remove ${u} from friends?`,
+      friendRemoved: (u) => `Removed ${u}.`,
       incomingReqToast: (u) => `@${u} sent you a friend request!`,
       busyMsg: 'Friend is busy on another call.',
       mightBeBusy: (u) => `"${u}" might be busy`,
@@ -109,18 +126,16 @@
       passwordPlaceholder: 'कम से कम 4 अक्षर',
       loginBtn: 'लॉगिन करें',
       signupBtn: 'अकाउंट बनाएं',
-      account: 'अकाउंट',
+      account: 'लॉगिन अकाउंट',
       logout: 'लॉगआउट',
       theme: 'थीम',
       dark: 'डार्क',
       light: 'लाइट',
       auto: 'सिस्टम',
       language: 'भाषा',
-      ringtone: 'रिंगटोन',
-      tapChange: 'बदलने के लिए टैप करें',
       searchTitle: 'दोस्त खोजें',
       searchSub: 'यूज़रनेम से खोजें',
-      searchPlaceholder: 'यूज़रनेम लिखें (जैसे: amit, rohit...)',
+      searchPlaceholder: 'यूज़रनेम खोजें...',
       incomingTitle: 'फ्रेंड रिक्वेस्ट',
       friendsTitle: 'आपके दोस्त',
       outgoingTitle: 'भेजी गई रिक्वेस्ट',
@@ -141,8 +156,8 @@
       reconnecting: 'फिर से जुड़ रहा है...',
       ringing: 'घंटी बज रही है...',
       connected: 'कनेक्ट हो गया',
-      incomingVideo: 'वीडियो कॉल आ रही है...',
-      incomingVoice: 'वॉइस कॉल आ रही है...',
+      incomingVideo: 'वीडियो कॉल आ रही है',
+      incomingVoice: 'वॉइस कॉल आ रही है',
       micOn: 'माइक चालू',
       muted: 'म्यूट',
       camOn: 'कैमरा चालू',
@@ -151,20 +166,37 @@
       record: 'रिकॉर्ड',
       recording: 'रोकें',
       end: 'काटें',
-      settingsTitle: 'रिंगटोन और सेटिंग्स',
-      ringtoneSection: 'कॉल रिंगटोन चुनें',
+      settingsTitle: 'सेटिंग्स',
+      ringtoneSection: 'कॉल रिंगटोन',
       preview: 'सुनें',
       stop: 'रोकें',
       uploadCustomRingtone: '＋ डिवाइस से अपनी रिंगटोन चुनें',
-      customRingActive: (name) => `डिवाइस पर सेव कस्टम रिंगटोन: ${name}`,
+      customRingActive: (name) => `डिवाइस पर सेव: ${name}`,
+      permTitle: 'फुल-स्क्रीन कॉल पॉपअप चालू करें',
+      permDesc: 'स्क्रीन बंद होने या दूसरे ऐप में होने पर भी कॉल दिखाने के लिए अनुमति दें।',
+      permBtn: 'अनुमति दें',
+      settingsPermTitle: 'बैकग्राउंड कॉल अनुमतियाँ',
+      settingsPermBtn: 'Display Over Apps व बैटरी अनुमति दें',
+      aboutTitle: 'ऐप के बारे में (About)',
+      createdBy: 'निर्माता (Created by)',
+      publishedOn: 'प्रकाशित (Published on)',
+      latestUpdate: 'नया अपडेट (Latest update)',
+      version: 'संस्करण (Version)',
+      editNicknameTitle: 'दोस्त का निकनेम बदलें',
+      nicknameHint: 'हिन्दी, English और Emoji तीनों लिख सकते हैं (फ़ोन में सेव रहेगा)',
+      nicknamePlaceholder: 'जैसे: भाई ❤️, Bestie...',
+      clearNickname: 'रीसेट',
+      saveNickname: 'सेव करें',
+      nicknameSaved: 'निकनेम सेव हो गया!',
+      nicknameReset: 'निकनेम हट गया।',
       welcome: (u) => `स्वागत है, @${u}!`,
       loggedOut: 'लॉगआउट हो गए।',
       reqAcceptedToast: 'फ्रेंड रिक्वेस्ट स्वीकार हो गई!',
       reqDeclinedToast: 'फ्रेंड रिक्वेस्ट अस्वीकार कर दी गई।',
       reqSentToast: (u) => `@${u} को रिक्वेस्ट भेज दी गई!`,
       nowFriendsToast: (u) => `@${u} अब आपके दोस्त हैं!`,
-      confirmUnfriend: (u) => `क्या @${u} को फ्रेंड लिस्ट से हटाना है?`,
-      friendRemoved: (u) => `@${u} को हटा दिया गया।`,
+      confirmUnfriend: (u) => `क्या ${u} को फ्रेंड लिस्ट से हटाना है?`,
+      friendRemoved: (u) => `${u} को हटा दिया गया।`,
       incomingReqToast: (u) => `@${u} ने फ्रेंड रिक्वेस्ट भेजी है!`,
       busyMsg: 'दोस्त अभी किसी दूसरी कॉल पर व्यस्त हैं।',
       mightBeBusy: (u) => `"${u}" might be busy`,
@@ -192,20 +224,18 @@
       passwordPlaceholder: 'Kam se kam 4 characters',
       loginBtn: 'Login Karein',
       signupBtn: 'Account Banayein',
-      account: 'Account',
+      account: 'Logged In',
       logout: 'Logout',
       theme: 'Theme',
       dark: 'Dark',
       light: 'Light',
       auto: 'System',
       language: 'Language',
-      ringtone: 'Ringtone',
-      tapChange: 'Badalne ke liye tap karein',
       searchTitle: 'Dost Search Karein',
       searchSub: 'Username daalkar request bhejein',
-      searchPlaceholder: 'Username likhein (jaise: amit, rohit...)',
+      searchPlaceholder: 'Username search karein...',
       incomingTitle: 'Friend Requests',
-      friendsTitle: 'Aapke Friends',
+      friendsTitle: 'Friends',
       outgoingTitle: 'Bheji Hui Requests',
       refresh: '↻ Refresh',
       noFriends: 'Abhi koi friend nahi hai. Upar username search karke friend request bhejein!',
@@ -224,8 +254,8 @@
       reconnecting: 'Reconnecting...',
       ringing: 'Ringing...',
       connected: 'Connected',
-      incomingVideo: 'Incoming Video Call...',
-      incomingVoice: 'Incoming Voice Call...',
+      incomingVideo: 'Incoming Video Call',
+      incomingVoice: 'Incoming Voice Call',
       micOn: 'Mic On',
       muted: 'Muted',
       camOn: 'Cam On',
@@ -234,20 +264,37 @@
       record: 'Record',
       recording: 'Stop Rec',
       end: 'End',
-      settingsTitle: 'Ringtone & Audio',
-      ringtoneSection: 'Call Ringtone Chunein',
+      settingsTitle: 'Settings',
+      ringtoneSection: 'Call Ringtone',
       preview: 'Play',
       stop: 'Stop',
       uploadCustomRingtone: '＋ Phone se Custom Ringtone Lagayein',
-      customRingActive: (name) => `Device par saved custom ringtone: ${name}`,
+      customRingActive: (name) => `Device par saved: ${name}`,
+      permTitle: 'Full-Screen Call Popup On Karein',
+      permDesc: 'Screen off ya doosre app mein bhi caller screen dikhane ke liye permission dein.',
+      permBtn: 'Allow',
+      settingsPermTitle: 'Background Call Permissions',
+      settingsPermBtn: 'Display Over Apps & Battery Access Dein',
+      aboutTitle: 'About',
+      createdBy: 'Created by',
+      publishedOn: 'Published on',
+      latestUpdate: 'Latest update on',
+      version: 'Version',
+      editNicknameTitle: 'Friend ka Nickname Set Karein',
+      nicknameHint: 'Hindi, English aur Emoji sab support hai (device par save rahega)',
+      nicknamePlaceholder: 'e.g. भाई ❤️, Bestie...',
+      clearNickname: 'Reset',
+      saveNickname: 'Save Karein',
+      nicknameSaved: 'Nickname save ho gaya!',
+      nicknameReset: 'Nickname reset ho gaya.',
       welcome: (u) => `Swagat hai, @${u}!`,
       loggedOut: 'Logged out ho gaye.',
       reqAcceptedToast: 'Friend request accept ho gayi!',
       reqDeclinedToast: 'Request decline kar di.',
       reqSentToast: (u) => `@${u} ko friend request bhej di!`,
       nowFriendsToast: (u) => `@${u} ab aapke friend ban gaye!`,
-      confirmUnfriend: (u) => `@${u} ko friends list se hatana hai?`,
-      friendRemoved: (u) => `@${u} ko remove kar diya.`,
+      confirmUnfriend: (u) => `${u} ko friends list se hatana hai?`,
+      friendRemoved: (u) => `${u} ko remove kar diya.`,
       incomingReqToast: (u) => `@${u} ne friend request bheji hai!`,
       busyMsg: 'Friend abhi kisi aur call par busy hai.',
       mightBeBusy: (u) => `"${u}" might be busy`,
@@ -270,8 +317,6 @@
     toast: document.getElementById('toast'),
     authView: document.getElementById('authView'),
     appView: document.getElementById('appView'),
-    authLangSwitch: document.getElementById('authLangSwitch'),
-    authThemeSwitch: document.getElementById('authThemeSwitch'),
     authIntro: document.getElementById('authIntro'),
     tabLogin: document.getElementById('tabLogin'),
     tabSignup: document.getElementById('tabSignup'),
@@ -283,23 +328,17 @@
     authPassword: document.getElementById('authPassword'),
     authError: document.getElementById('authError'),
     authSubmitBtn: document.getElementById('authSubmitBtn'),
+    meAvatar: document.getElementById('meAvatar'),
     meUsername: document.getElementById('meUsername'),
     wsStatus: document.getElementById('wsStatus'),
     installBtn: document.getElementById('installBtn'),
     openSettingsBtn: document.getElementById('openSettingsBtn'),
     logoutBtn: document.getElementById('logoutBtn'),
     bentoAccountLabel: document.getElementById('bentoAccountLabel'),
-    bentoThemeLabel: document.getElementById('bentoThemeLabel'),
-    bentoLangLabel: document.getElementById('bentoLangLabel'),
-    bentoRingLabel: document.getElementById('bentoRingLabel'),
-    bentoRingHint: document.getElementById('bentoRingHint'),
-    bentoRingtoneBtn: document.getElementById('bentoRingtoneBtn'),
-    currentRingtoneBadge: document.getElementById('currentRingtoneBadge'),
-    homeThemeSwitch: document.getElementById('homeThemeSwitch'),
-    homeLangSwitch: document.getElementById('homeLangSwitch'),
-    themeBtnDark: document.getElementById('themeBtnDark'),
-    themeBtnLight: document.getElementById('themeBtnLight'),
-    themeBtnSystem: document.getElementById('themeBtnSystem'),
+    bgPermBanner: document.getElementById('bgPermBanner'),
+    permTitle: document.getElementById('permTitle'),
+    permDesc: document.getElementById('permDesc'),
+    grantBgPermBtn: document.getElementById('grantBgPermBtn'),
     callNoticeBanner: document.getElementById('callNoticeBanner'),
     callNoticeText: document.getElementById('callNoticeText'),
     dismissNoticeBtn: document.getElementById('dismissNoticeBtn'),
@@ -322,15 +361,37 @@
     settingsModal: document.getElementById('settingsModal'),
     settingsHeading: document.getElementById('settingsHeading'),
     closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+    bentoThemeLabel: document.getElementById('bentoThemeLabel'),
+    themeBtnDark: document.getElementById('themeBtnDark'),
+    themeBtnLight: document.getElementById('themeBtnLight'),
+    themeBtnSystem: document.getElementById('themeBtnSystem'),
+    bentoLangLabel: document.getElementById('bentoLangLabel'),
     ringtoneSectionTitle: document.getElementById('ringtoneSectionTitle'),
     ringtoneList: document.getElementById('ringtoneList'),
     customRingtoneInput: document.getElementById('customRingtoneInput'),
     customRingtoneBtnLabel: document.getElementById('customRingtoneBtnLabel'),
     customRingtoneInfo: document.getElementById('customRingtoneInfo'),
+    settingsPermBlock: document.getElementById('settingsPermBlock'),
+    settingsPermTitle: document.getElementById('settingsPermTitle'),
+    settingsBgPermBtn: document.getElementById('settingsBgPermBtn'),
+    aboutSectionTitle: document.getElementById('aboutSectionTitle'),
+    aboutCreatedLabel: document.getElementById('aboutCreatedLabel'),
+    aboutPublishedLabel: document.getElementById('aboutPublishedLabel'),
+    aboutUpdatedLabel: document.getElementById('aboutUpdatedLabel'),
+    aboutVersionLabel: document.getElementById('aboutVersionLabel'),
+    nicknameModal: document.getElementById('nicknameModal'),
+    nicknameModalTitle: document.getElementById('nicknameModalTitle'),
+    closeNicknameBtn: document.getElementById('closeNicknameBtn'),
+    nicknameForm: document.getElementById('nicknameForm'),
+    nicknameHint: document.getElementById('nicknameHint'),
+    nicknameInput: document.getElementById('nicknameInput'),
+    clearNicknameBtn: document.getElementById('clearNicknameBtn'),
+    saveNicknameBtn: document.getElementById('saveNicknameBtn'),
     incomingCallOverlay: document.getElementById('incomingCallOverlay'),
     incomingAvatar: document.getElementById('incomingAvatar'),
     incomingCallLabel: document.getElementById('incomingCallLabel'),
     incomingCallerName: document.getElementById('incomingCallerName'),
+    incomingCallerSub: document.getElementById('incomingCallerSub'),
     incomingCountdown: document.getElementById('incomingCountdown'),
     lblDecline: document.getElementById('lblDecline'),
     lblAccept: document.getElementById('lblAccept'),
@@ -368,23 +429,41 @@
   if (!I18N[currentLang]) currentLang = 'hinglish';
   let themePreference = localStorage.getItem(THEME_KEY) || 'system';
   let selectedRingtoneId = localStorage.getItem(RINGTONE_KEY) || FIXED_RINGTONES[0].id;
-  let customRingtoneMeta = null; // { name, blobUrl }
+  let customRingtoneMeta = null;
 
   let authMode = 'login';
   let token = localStorage.getItem(TOKEN_KEY) || '';
   let currentUser = null;
+  try {
+    const rawUser = localStorage.getItem(USER_KEY);
+    if (rawUser) currentUser = JSON.parse(rawUser);
+  } catch {}
+
+  let nicknamesMap = {};
+  try {
+    nicknamesMap = JSON.parse(localStorage.getItem(NICKNAMES_KEY) || '{}') || {};
+  } catch {
+    nicknamesMap = {};
+  }
+  let editingNicknameFriend = null;
+
+  let friendsState = { friends: [], incoming: [], outgoing: [] };
+  try {
+    const cachedFriends = localStorage.getItem(FRIENDS_CACHE_KEY);
+    if (cachedFriends) friendsState = JSON.parse(cachedFriends);
+  } catch {}
+
   let ws = null;
   let wsReconnectTimer = null;
   let wsConnState = 'connecting';
   let searchDebounce = null;
-  let friendsState = { friends: [], incoming: [], outgoing: [] };
   let deferredInstallPrompt = null;
 
-  // Call & Media state
+  // Call state
   let pc = null;
   let localStream = null;
   let remoteStream = null;
-  let callState = null; // { peerId, peerUsername, callType, direction }
+  let callState = null;
   let pendingOffer = null;
   let pendingIceCandidates = [];
   let micEnabled = true;
@@ -397,14 +476,12 @@
   let wakeLock = null;
   let toastTimeout = null;
 
-  // Ringtone playback
   let ringAudioEl = null;
   let previewAudioEl = null;
   let previewingId = null;
   let fallbackRingInterval = null;
   let audioCtx = null;
 
-  // Recording state (100% local on device)
   let isRecording = false;
   let recTimerInterval = null;
   let recStartedAt = 0;
@@ -416,12 +493,25 @@
     return typeof val === 'function' ? val(...args) : val;
   }
 
+  function getDisplayName(userId, username) {
+    const nick = nicknamesMap[String(userId)];
+    return nick && nick.trim() ? nick.trim() : `@${username}`;
+  }
+
+  function getAvatarInitial(displayName) {
+    const cleaned = String(displayName || '?').replace(/^@/, '').trim();
+    const first = Array.from(cleaned)[0] || '?';
+    return first.toUpperCase();
+  }
+
+  function saveNicknames() {
+    localStorage.setItem(NICKNAMES_KEY, JSON.stringify(nicknamesMap));
+  }
+
   function triggerHaptic(ms = 10) {
     try {
       if (navigator.vibrate) navigator.vibrate(ms);
-    } catch {
-      // Ignore
-    }
+    } catch {}
   }
 
   function showToast(msg, duration = 3000) {
@@ -465,7 +555,28 @@
     return data;
   }
 
-  // --- Theme Management (Dark / Light / System) ---
+  // --- Android Native Permission Banner Sync ---
+  function refreshAndroidPermissionUI() {
+    if (!window.KBKSAndroid) return;
+    els.settingsPermBlock.classList.remove('hidden');
+    try {
+      const needs = window.KBKSAndroid.needsBackgroundPermissions?.() === true;
+      els.bgPermBanner.classList.toggle('hidden', !needs);
+    } catch {
+      els.bgPermBanner.classList.add('hidden');
+    }
+  }
+
+  window.__kbksRefreshPermissions = refreshAndroidPermissionUI;
+
+  els.grantBgPermBtn.addEventListener('click', () => {
+    window.KBKSAndroid?.requestBackgroundPermissions?.();
+  });
+  els.settingsBgPermBtn.addEventListener('click', () => {
+    window.KBKSAndroid?.requestBackgroundPermissions?.();
+  });
+
+  // --- Theme Management ---
   const sysDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function applyTheme(pref) {
@@ -474,11 +585,10 @@
 
     const resolvedDark =
       themePreference === 'dark' || (themePreference === 'system' && (!sysDarkQuery || sysDarkQuery.matches));
-    const resolved = resolvedDark ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.setAttribute('data-theme', resolvedDark ? 'dark' : 'light');
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', resolvedDark ? '#070b16' : '#eef3fb');
+    if (metaTheme) metaTheme.setAttribute('content', resolvedDark ? '#000000' : '#f2f2f7');
 
     document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.themeChoice === themePreference);
@@ -486,9 +596,7 @@
 
     try {
       window.KBKSAndroid?.setTheme?.(resolvedDark);
-    } catch {
-      // Browser mode
-    }
+    } catch {}
   }
 
   if (sysDarkQuery) {
@@ -510,9 +618,7 @@
       applyLanguage(langBtn.dataset.lang);
       return;
     }
-    if (e.target.closest('.springy')) {
-      triggerHaptic(8);
-    }
+    if (e.target.closest('.springy')) triggerHaptic(8);
   });
 
   // --- 3-Language UI Sync ---
@@ -536,13 +642,9 @@
 
     els.bentoAccountLabel.textContent = t('account');
     els.logoutBtn.textContent = t('logout');
-    els.bentoThemeLabel.textContent = t('theme');
-    els.themeBtnDark.textContent = t('dark');
-    els.themeBtnLight.textContent = t('light');
-    els.themeBtnSystem.textContent = t('auto');
-    els.bentoLangLabel.textContent = t('language');
-    els.bentoRingLabel.textContent = t('ringtone');
-    els.bentoRingHint.textContent = t('tapChange');
+    els.permTitle.textContent = t('permTitle');
+    els.permDesc.textContent = t('permDesc');
+    els.grantBgPermBtn.textContent = t('permBtn');
 
     els.searchTitle.textContent = t('searchTitle');
     els.searchSub.textContent = t('searchSub');
@@ -553,8 +655,27 @@
     els.refreshBtn.textContent = t('refresh');
 
     els.settingsHeading.textContent = t('settingsTitle');
+    els.bentoThemeLabel.textContent = t('theme');
+    els.themeBtnDark.textContent = t('dark');
+    els.themeBtnLight.textContent = t('light');
+    els.themeBtnSystem.textContent = t('auto');
+    els.bentoLangLabel.textContent = t('language');
     els.ringtoneSectionTitle.textContent = t('ringtoneSection');
     els.customRingtoneBtnLabel.textContent = t('uploadCustomRingtone');
+    els.settingsPermTitle.textContent = t('settingsPermTitle');
+    els.settingsBgPermBtn.textContent = t('settingsPermBtn');
+    els.aboutSectionTitle.textContent = t('aboutTitle');
+    els.aboutCreatedLabel.textContent = t('createdBy');
+    els.aboutPublishedLabel.textContent = t('publishedOn');
+    els.aboutUpdatedLabel.textContent = t('latestUpdate');
+    els.aboutVersionLabel.textContent = t('version');
+
+    els.nicknameModalTitle.textContent = t('editNicknameTitle');
+    els.nicknameHint.textContent = t('nicknameHint');
+    els.nicknameInput.placeholder = t('nicknamePlaceholder');
+    els.clearNicknameBtn.textContent = t('clearNickname');
+    els.saveNicknameBtn.textContent = t('saveNickname');
+
     els.lblDecline.textContent = t('decline');
     els.lblAccept.textContent = t('accept');
     els.lblFlipCtrl.textContent = t('flip');
@@ -574,17 +695,35 @@
       state === 'online' ? t('online') : state === 'offline' ? t('reconnecting') : t('connecting');
   }
 
-  // --- IndexedDB for Custom Ringtone (Device-Only Storage) ---
+  // --- Ringtone Storage + Native Sync ---
   function openRingtoneDb() {
     return new Promise((resolve, reject) => {
       if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
       const req = indexedDB.open('kbks_pk_ringtones', 1);
-      req.onupgradeneeded = () => {
-        req.result.createObjectStore('files');
-      };
+      req.onupgradeneeded = () => req.result.createObjectStore('files');
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function syncRingtoneToAndroidNative(customBlob = null) {
+    if (!window.KBKSAndroid?.setRingtoneConfig) return;
+    try {
+      let b64 = '';
+      if (selectedRingtoneId === 'custom' && customBlob) {
+        b64 = await blobToBase64(customBlob);
+      }
+      window.KBKSAndroid.setRingtoneConfig(selectedRingtoneId, b64);
+    } catch {}
   }
 
   async function saveCustomRingtoneToDevice(file) {
@@ -610,15 +749,14 @@
       db.close();
       if (record && record.blob) {
         if (customRingtoneMeta?.blobUrl) URL.revokeObjectURL(customRingtoneMeta.blobUrl);
-        const cleanName = record.name.replace(/\.[^.]+$/, '');
         customRingtoneMeta = {
-          name: cleanName,
+          name: record.name.replace(/\.[^.]+$/, ''),
+          blob: record.blob,
           blobUrl: URL.createObjectURL(record.blob)
         };
       }
-    } catch {
-      // Ignore if IndexedDB blocked
-    }
+      await syncRingtoneToAndroidNative(customRingtoneMeta?.blob || null);
+    } catch {}
   }
 
   function getActiveRingtone() {
@@ -626,17 +764,6 @@
       return { id: 'custom', name: customRingtoneMeta.name, url: customRingtoneMeta.blobUrl };
     }
     return FIXED_RINGTONES.find((r) => r.id === selectedRingtoneId) || FIXED_RINGTONES[0];
-  }
-
-  function updateRingtoneBadge() {
-    const active = getActiveRingtone();
-    els.currentRingtoneBadge.textContent = active.name;
-    if (customRingtoneMeta) {
-      els.customRingtoneInfo.textContent = t('customRingActive', customRingtoneMeta.name);
-      els.customRingtoneInfo.classList.remove('hidden');
-    } else {
-      els.customRingtoneInfo.classList.add('hidden');
-    }
   }
 
   function renderRingtoneList() {
@@ -660,7 +787,13 @@
           </div>`;
       })
       .join('');
-    updateRingtoneBadge();
+
+    if (customRingtoneMeta) {
+      els.customRingtoneInfo.textContent = t('customRingActive', customRingtoneMeta.name);
+      els.customRingtoneInfo.classList.remove('hidden');
+    } else {
+      els.customRingtoneInfo.classList.add('hidden');
+    }
   }
 
   function stopPreviewRingtone() {
@@ -679,20 +812,18 @@
       await loadCustomRingtoneFromDevice();
       selectedRingtoneId = 'custom';
       localStorage.setItem(RINGTONE_KEY, 'custom');
+      await syncRingtoneToAndroidNative(file);
       renderRingtoneList();
       showToast(t('customRingSaved', customRingtoneMeta.name));
     } catch {
-      showToast('Ringtone save karne mein error aaya.');
+      showToast('Ringtone save error');
     }
     e.target.value = '';
   });
 
   els.openSettingsBtn.addEventListener('click', () => {
     renderRingtoneList();
-    els.settingsModal.classList.remove('hidden');
-  });
-  els.bentoRingtoneBtn.addEventListener('click', () => {
-    renderRingtoneList();
+    refreshAndroidPermissionUI();
     els.settingsModal.classList.remove('hidden');
   });
   els.closeSettingsBtn.addEventListener('click', () => {
@@ -705,17 +836,48 @@
       els.settingsModal.classList.add('hidden');
     }
   });
+
+  els.closeNicknameBtn.addEventListener('click', () => {
+    editingNicknameFriend = null;
+    els.nicknameModal.classList.add('hidden');
+  });
+  els.nicknameModal.addEventListener('click', (e) => {
+    if (e.target === els.nicknameModal) {
+      editingNicknameFriend = null;
+      els.nicknameModal.classList.add('hidden');
+    }
+  });
+  els.clearNicknameBtn.addEventListener('click', () => {
+    if (!editingNicknameFriend) return;
+    delete nicknamesMap[String(editingNicknameFriend.id)];
+    saveNicknames();
+    els.nicknameModal.classList.add('hidden');
+    editingNicknameFriend = null;
+    renderFriendsState();
+    showToast(t('nicknameReset'));
+  });
+  els.nicknameForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!editingNicknameFriend) return;
+    const val = els.nicknameInput.value.trim();
+    if (val) nicknamesMap[String(editingNicknameFriend.id)] = val;
+    else delete nicknamesMap[String(editingNicknameFriend.id)];
+    saveNicknames();
+    els.nicknameModal.classList.add('hidden');
+    editingNicknameFriend = null;
+    renderFriendsState();
+    showToast(val ? t('nicknameSaved') : t('nicknameReset'));
+  });
+
   els.dismissNoticeBtn.addEventListener('click', () => els.callNoticeBanner.classList.add('hidden'));
 
-  // --- Ringtone Playback (Looping up to 60s) ---
+  // --- Ringtone Playback ---
   function ensureAudioContext() {
     if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       audioCtx = new Ctx();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   }
   document.addEventListener('pointerdown', ensureAudioContext, { passive: true });
 
@@ -737,9 +899,7 @@
         osc.start(now + idx * 0.16);
         osc.stop(now + idx * 0.16 + 0.36);
       });
-    } catch {
-      // Ignore
-    }
+    } catch {}
   }
 
   function startRingtone() {
@@ -810,12 +970,14 @@
   function showAppScreen() {
     els.authView.classList.add('hidden');
     els.appView.classList.remove('hidden');
-    els.meUsername.textContent = `@${currentUser.username}`;
-    try {
-      window.KBKSAndroid?.onLoggedIn?.(currentUser.username);
-    } catch {
-      // Browser
+    if (currentUser) {
+      els.meUsername.textContent = `@${currentUser.username}`;
+      els.meAvatar.textContent = getAvatarInitial(currentUser.username);
+      try {
+        window.KBKSAndroid?.onLoggedIn?.(currentUser.username);
+      } catch {}
     }
+    refreshAndroidPermissionUI();
   }
 
   function saveSession(nextToken, user) {
@@ -830,6 +992,7 @@
     currentUser = null;
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(FRIENDS_CACHE_KEY);
     if (ws) {
       ws.close();
       ws = null;
@@ -838,9 +1001,7 @@
     cleanupCallUI();
     try {
       window.KBKSAndroid?.onLoggedOut?.();
-    } catch {
-      // Browser
-    }
+    } catch {}
     showAuthScreen();
   }
 
@@ -879,6 +1040,7 @@
     if (!token) return;
     try {
       friendsState = await api('/api/friends');
+      localStorage.setItem(FRIENDS_CACHE_KEY, JSON.stringify(friendsState));
       renderFriendsState();
     } catch (err) {
       if (err.status === 401) clearSession();
@@ -895,7 +1057,7 @@
         (req) => `
         <div class="user-row">
           <div class="user-left">
-            <div class="avatar">${escapeHtml(req.username[0].toUpperCase())}</div>
+            <div class="avatar">${escapeHtml(getAvatarInitial(req.username))}</div>
             <div class="user-meta">
               <div class="user-title">@${escapeHtml(req.username)}</div>
               <div class="user-state">${escapeHtml(t('reqReceivedHint'))}</div>
@@ -915,17 +1077,23 @@
     } else {
       els.friendsList.innerHTML = friends
         .map((f) => {
+          const hasNick = Boolean(nicknamesMap[String(f.id)]?.trim());
+          const display = getDisplayName(f.id, f.username);
           const stateClass = f.busy ? 'busy' : f.online ? 'online' : '';
           const stateLabel = f.busy ? t('onCall') : f.online ? t('online') : t('offline');
           return `
             <div class="user-row">
               <div class="user-left">
                 <div class="avatar">
-                  ${escapeHtml(f.username[0].toUpperCase())}
+                  ${escapeHtml(getAvatarInitial(display))}
                   <span class="avatar-dot ${stateClass}"></span>
                 </div>
                 <div class="user-meta">
-                  <div class="user-title">@${escapeHtml(f.username)}</div>
+                  <div class="user-title-row">
+                    <span class="user-title">${escapeHtml(display)}</span>
+                    <button class="edit-nick-btn springy" type="button" data-edit-nick-id="${f.id}" data-edit-nick-user="${escapeHtml(f.username)}" title="Rename">✏️</button>
+                  </div>
+                  ${hasNick ? `<div class="user-sub-handle">@${escapeHtml(f.username)}</div>` : ''}
                   <div class="user-state ${stateClass}">${escapeHtml(stateLabel)}</div>
                 </div>
               </div>
@@ -936,7 +1104,7 @@
                 <button class="call-btn springy" data-call-id="${f.id}" data-call-name="${escapeHtml(f.username)}" data-call-type="video" title="Video Call">
                   <img class="theme-icon" src="/assets/icons/video-call.png" alt="Video" />
                 </button>
-                <button class="call-btn remove springy" data-unfriend-id="${f.id}" data-unfriend-name="${escapeHtml(f.username)}" title="Remove">✕</button>
+                <button class="call-btn remove springy" data-unfriend-id="${f.id}" data-unfriend-name="${escapeHtml(display)}" title="Remove">✕</button>
               </div>
             </div>`;
         })
@@ -949,7 +1117,7 @@
         (req) => `
         <div class="user-row">
           <div class="user-left">
-            <div class="avatar">${escapeHtml(req.username[0].toUpperCase())}</div>
+            <div class="avatar">${escapeHtml(getAvatarInitial(req.username))}</div>
             <div class="user-meta">
               <div class="user-title">@${escapeHtml(req.username)}</div>
               <div class="user-state">${escapeHtml(t('reqWaitingHint'))}</div>
@@ -966,17 +1134,20 @@
     els.searchClearBtn.classList.toggle('hidden', !q);
     if (!q) {
       els.searchResults.innerHTML = '';
+      els.searchResults.classList.add('hidden');
       return;
     }
 
     try {
       const { users } = await api(`/api/users/search?q=${encodeURIComponent(q)}`);
+      els.searchResults.classList.remove('hidden');
       if (users.length === 0) {
         els.searchResults.innerHTML = `<div class="empty-state">${escapeHtml(t('noUserMatch', q))}</div>`;
         return;
       }
       els.searchResults.innerHTML = users
         .map((u) => {
+          const display = getDisplayName(u.id, u.username);
           let actionHtml = `<button class="btn-sm add springy" data-add-id="${u.id}" data-add-name="${escapeHtml(u.username)}">${escapeHtml(t('addFriend'))}</button>`;
           if (u.relation === 'friends') actionHtml = `<span class="btn-sm muted">${escapeHtml(t('friendsTick'))}</span>`;
           else if (u.relation === 'outgoing') actionHtml = `<span class="btn-sm muted">${escapeHtml(t('sent'))}</span>`;
@@ -985,9 +1156,9 @@
           return `
             <div class="user-row">
               <div class="user-left">
-                <div class="avatar">${escapeHtml(u.username[0].toUpperCase())}</div>
+                <div class="avatar">${escapeHtml(getAvatarInitial(display))}</div>
                 <div class="user-meta">
-                  <div class="user-title">@${escapeHtml(u.username)}</div>
+                  <div class="user-title">${escapeHtml(display)}</div>
                   <div class="user-state ${u.online ? 'online' : ''}">${escapeHtml(u.online ? t('online') : t('offline'))}</div>
                 </div>
               </div>
@@ -1008,15 +1179,28 @@
     els.searchInput.value = '';
     els.searchClearBtn.classList.add('hidden');
     els.searchResults.innerHTML = '';
+    els.searchResults.classList.add('hidden');
   });
   els.refreshBtn.addEventListener('click', () => loadFriends());
 
-  // Delegated clicks for friends, search & ringtone picker
+  // Delegated clicks
   document.addEventListener('click', async (e) => {
+    const editNick = e.target.closest('[data-edit-nick-id]');
+    if (editNick) {
+      const id = Number(editNick.dataset.editNickId);
+      const username = editNick.dataset.editNickUser;
+      editingNicknameFriend = { id, username };
+      els.nicknameInput.value = nicknamesMap[String(id)] || '';
+      els.nicknameModal.classList.remove('hidden');
+      setTimeout(() => els.nicknameInput.focus(), 120);
+      return;
+    }
+
     const pickRing = e.target.closest('[data-pick-ring]');
     if (pickRing) {
       selectedRingtoneId = pickRing.dataset.pickRing;
       localStorage.setItem(RINGTONE_KEY, selectedRingtoneId);
+      syncRingtoneToAndroidNative(customRingtoneMeta?.blob || null);
       renderRingtoneList();
       return;
     }
@@ -1086,6 +1270,8 @@
       if (!window.confirm(t('confirmUnfriend', name))) return;
       try {
         await api(`/api/friends/${friendId}`, { method: 'DELETE' });
+        delete nicknamesMap[String(friendId)];
+        saveNicknames();
         showToast(t('friendRemoved', name));
         await loadFriends();
       } catch (err) {
@@ -1103,7 +1289,7 @@
     }
   });
 
-  // --- WebSocket Signaling & Wake Handling ---
+  // --- WebSocket Signaling ---
   function connectWebSocket() {
     if (!token) return;
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
@@ -1180,8 +1366,9 @@
           break;
 
         case 'call-timeout': {
-          const name = msg.peerUsername || callState?.peerUsername || 'User';
-          const busyText = t('mightBeBusy', name);
+          const rawName = msg.peerUsername || callState?.peerUsername || 'User';
+          const display = callState ? getDisplayName(callState.peerId, rawName) : rawName;
+          const busyText = t('mightBeBusy', display.replace(/^@/, ''));
           showCallNotice(busyText);
           showToast(busyText, 4500);
           cleanupCallUI();
@@ -1246,7 +1433,7 @@
     return false;
   }
 
-  // --- WebRTC Engine ---
+  // --- WebRTC ---
   async function getMediaStream(callType, cameraFacing = 'user') {
     const audioConstraints = {
       echoCancellation: true,
@@ -1310,9 +1497,7 @@
             const offer = await pc.createOffer({ iceRestart: true });
             await pc.setLocalDescription(offer);
             wsSend({ type: 'call-renegotiate', toUserId: peerId, sdp: pc.localDescription });
-          } catch {
-            // Wait for end/timeout
-          }
+          } catch {}
         }
       }
     };
@@ -1326,9 +1511,7 @@
       const cand = pendingIceCandidates.shift();
       try {
         await pc.addIceCandidate(new RTCIceCandidate(cand));
-      } catch {
-        // Ignore stale candidate
-      }
+      } catch {}
     }
   }
 
@@ -1356,9 +1539,7 @@
   async function acquireWakeLock() {
     try {
       if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-    } catch {
-      // Ignore
-    }
+    } catch {}
   }
 
   function releaseWakeLock() {
@@ -1368,11 +1549,12 @@
     }
   }
 
-  function openActiveCallScreen({ peerUsername, callType, statusLabel }) {
+  function openActiveCallScreen({ peerId, peerUsername, callType, statusLabel }) {
     const isVideo = callType === 'video';
-    els.activePeerAvatar.textContent = peerUsername[0].toUpperCase();
-    els.activePeerName.textContent = `@${peerUsername}`;
-    els.hudPeerName.textContent = `@${peerUsername}`;
+    const display = getDisplayName(peerId, peerUsername);
+    els.activePeerAvatar.textContent = getAvatarInitial(display);
+    els.activePeerName.textContent = display;
+    els.hudPeerName.textContent = display;
     els.callTimer.textContent = '00:00';
     els.hudTimer.textContent = '00:00';
     setCallUiStatus(statusLabel);
@@ -1382,7 +1564,6 @@
     els.toggleCamBtn.classList.toggle('hidden', !isVideo);
     els.flipCamBtn.classList.toggle('hidden', !isVideo);
 
-    // #11: Set 2nd png for audio call record & 1st png for video call record
     els.recordCtrlIcon.src = isVideo
       ? '/assets/icons/video-call-record.png'
       : '/assets/icons/audio-call-record.png';
@@ -1426,7 +1607,7 @@
       els.localVideo.classList.add('mirrored');
 
       callState = { peerId, peerUsername, callType, direction: 'outgoing' };
-      openActiveCallScreen({ peerUsername, callType, statusLabel: t('ringing') });
+      openActiveCallScreen({ peerId, peerUsername, callType, statusLabel: t('ringing') });
       acquireWakeLock();
 
       pc = await buildPeerConnection(peerId);
@@ -1437,12 +1618,12 @@
 
       wsSend({ type: 'call-offer', toUserId: peerId, callType, sdp: pc.localDescription });
 
-      // #10: Client-side 1 minute safety timeout
       clearTimeout(outgoingRingTimer);
       outgoingRingTimer = setTimeout(() => {
         if (callState && callState.direction === 'outgoing' && !callTimerInterval) {
           wsSend({ type: 'call-cancel', toUserId: peerId });
-          const busyText = t('mightBeBusy', peerUsername);
+          const display = getDisplayName(peerId, peerUsername).replace(/^@/, '');
+          const busyText = t('mightBeBusy', display);
           showCallNotice(busyText);
           showToast(busyText, 4500);
           cleanupCallUI();
@@ -1462,20 +1643,36 @@
     if (pendingOffer && pendingOffer.fromUserId === msg.fromUserId) return;
 
     pendingOffer = msg;
-    els.incomingAvatar.textContent = msg.fromUsername[0].toUpperCase();
-    els.incomingCallerName.textContent = `@${msg.fromUsername}`;
+    const display = getDisplayName(msg.fromUserId, msg.fromUsername);
+    const hasNick = Boolean(nicknamesMap[String(msg.fromUserId)]?.trim());
+
+    els.incomingAvatar.textContent = getAvatarInitial(display);
+    els.incomingCallerName.textContent = display;
+    els.incomingCallerSub.textContent = hasNick ? `@${msg.fromUsername}` : '';
     els.incomingCallLabel.textContent =
       msg.callType === 'video' ? t('incomingVideo') : t('incomingVoice');
     els.incomingCallOverlay.classList.remove('hidden');
-    startRingtone();
 
-    try {
-      window.KBKSAndroid?.onIncomingCall?.(msg.fromUsername, msg.callType);
-    } catch {
-      // Browser
+    const handledNatively = Boolean(window.KBKSAndroid?.onIncomingCall);
+    if (handledNatively) {
+      try {
+        window.KBKSAndroid.onIncomingCall(
+          display,
+          msg.fromUsername,
+          msg.callType,
+          Math.max(1000, msg.remainingMs || RING_DURATION_MS)
+        );
+      } catch {
+        startRingtone();
+      }
+      // Also play web ringtone ONLY if page is visible (native service plays when backgrounded/locked)
+      if (document.visibilityState === 'visible') {
+        startRingtone();
+      }
+    } else {
+      startRingtone();
     }
 
-    // 1 minute countdown on incoming screen
     clearInterval(incomingRingCountdownTimer);
     let remainSec = Math.max(1, Math.round((msg.remainingMs || RING_DURATION_MS) / 1000));
     els.incomingCountdown.textContent = formatDuration(remainSec);
@@ -1517,6 +1714,7 @@
         direction: 'incoming'
       };
       openActiveCallScreen({
+        peerId: offerMsg.fromUserId,
         peerUsername: offerMsg.fromUsername,
         callType: offerMsg.callType,
         statusLabel: t('connecting')
@@ -1546,7 +1744,6 @@
     cleanupCallUI();
   });
 
-  // Expose native Android notification Accept/Decline hooks
   window.__kbksAcceptCall = () => els.acceptCallBtn.click();
   window.__kbksDeclineCall = () => els.declineCallBtn.click();
 
@@ -1572,9 +1769,7 @@
     if (pc && pc.remoteDescription) {
       try {
         await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
-      } catch {
-        // Ignore stale
-      }
+      } catch {}
     } else {
       pendingIceCandidates.push(msg.candidate);
     }
@@ -1598,7 +1793,6 @@
     updateControlButtons();
   });
 
-  // #1: Reliable Android Camera Flip (stop active video track BEFORE acquiring new camera)
   els.flipCamBtn.addEventListener('click', async () => {
     if (!localStream || !pc || callState?.callType !== 'video') return;
     const prevFacing = facingMode;
@@ -1606,7 +1800,6 @@
     const oldVideoTracks = localStream.getVideoTracks();
     const currentDeviceId = oldVideoTracks[0]?.getSettings?.()?.deviceId;
 
-    // Release active camera hardware first (required by most Android HALs/WebViews)
     oldVideoTracks.forEach((tr) => tr.stop());
 
     let newStream = null;
@@ -1628,13 +1821,10 @@
             video: { deviceId: { exact: altCam.deviceId } }
           });
         }
-      } catch {
-        // Fallback below
-      }
+      } catch {}
     }
 
     if (!newStream) {
-      // Restore previous camera so call doesn't lose video
       try {
         newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: prevFacing } });
       } catch {
@@ -1649,7 +1839,8 @@
     const newVideoTrack = newStream.getVideoTracks()[0];
     if (newVideoTrack) {
       newVideoTrack.enabled = camEnabled;
-      const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
+      const sender =
+        pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
         pc.getSenders().find((s) => s.track === null);
       if (sender) await sender.replaceTrack(newVideoTrack);
       localStream = new MediaStream([...localStream.getAudioTracks(), newVideoTrack]);
@@ -1658,7 +1849,7 @@
     }
   });
 
-  // #11: Local Device Call Recording (.mp3 for audio, .mp4/.webm for video)
+  // Local Device Recording
   function saveBlobToDevice(blob, filename, mimeType) {
     if (window.KBKSAndroid?.saveRecording) {
       const reader = new FileReader();
@@ -1694,12 +1885,10 @@
   function buildMixedAudioGraph(ctx) {
     const dest = ctx.createMediaStreamDestination();
     if (localStream && localStream.getAudioTracks().length > 0) {
-      const srcLocal = ctx.createMediaStreamSource(new MediaStream(localStream.getAudioTracks()));
-      srcLocal.connect(dest);
+      ctx.createMediaStreamSource(new MediaStream(localStream.getAudioTracks())).connect(dest);
     }
     if (remoteStream && remoteStream.getAudioTracks().length > 0) {
-      const srcRemote = ctx.createMediaStreamSource(new MediaStream(remoteStream.getAudioTracks()));
-      srcRemote.connect(dest);
+      ctx.createMediaStreamSource(new MediaStream(remoteStream.getAudioTracks())).connect(dest);
     }
     return dest;
   }
@@ -1762,7 +1951,9 @@
       { mime: 'video/webm', ext: 'webm', plain: 'video/webm' }
     ];
     const chosen = candidates.find((c) => MediaRecorder.isTypeSupported(c.mime));
-    const recorder = chosen ? new MediaRecorder(combinedStream, { mimeType: chosen.mime }) : new MediaRecorder(combinedStream);
+    const recorder = chosen
+      ? new MediaRecorder(combinedStream, { mimeType: chosen.mime })
+      : new MediaRecorder(combinedStream);
     const chunks = [];
 
     recorder.ondataavailable = (e) => {
@@ -1828,9 +2019,7 @@
     if (fn) {
       try {
         fn();
-      } catch {
-        // Ignore
-      }
+      } catch {}
     }
   }
 
@@ -1878,30 +2067,35 @@
     els.activeCallOverlay.classList.add('hidden');
     try {
       window.KBKSAndroid?.onCallEnded?.();
-    } catch {
-      // Browser
-    }
+    } catch {}
   }
 
-  // --- Boot ---
+  // --- Boot (Zero Login Flash!) ---
   async function boot() {
     applyTheme(themePreference);
-    await loadCustomRingtoneFromDevice();
     applyLanguage(currentLang);
+    await loadCustomRingtoneFromDevice();
+    renderRingtoneList();
 
     if (!token) {
       showAuthScreen();
       return;
     }
+
+    // Show cached app UI immediately with 0ms login flash
+    showAppScreen();
+    renderFriendsState();
+    connectWebSocket();
+
     try {
       const { user } = await api('/api/auth/me');
       currentUser = user;
       localStorage.setItem(USER_KEY, JSON.stringify(user));
       showAppScreen();
-      connectWebSocket();
       await loadFriends();
-    } catch {
-      clearSession();
+    } catch (err) {
+      // Only kick back to Login if token is explicitly invalid (401), not on slow Render wake/network error
+      if (err.status === 401) clearSession();
     }
   }
 
