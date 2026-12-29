@@ -65,6 +65,11 @@
       camOn: 'Cam On',
       camOff: 'Cam Off',
       flip: 'Flip',
+      speakerOn: 'Speaker',
+      speakerOff: 'Earpiece',
+      hold: 'Hold',
+      onHold: 'On Hold',
+      peerHoldMsg: 'YOUR FRIEND HAS PUT YOUR CALL ON HOLD',
       record: 'Record',
       recording: 'Stop Rec',
       end: 'End',
@@ -163,6 +168,11 @@
       camOn: 'कैमरा चालू',
       camOff: 'कैमरा बंद',
       flip: 'कैमरा पलटें',
+      speakerOn: 'स्पीकर',
+      speakerOff: 'ईयरपीस',
+      hold: 'होल्ड',
+      onHold: 'होल्ड पर',
+      peerHoldMsg: 'आपके दोस्त ने आपकी कॉल को होल्ड पर रखा है',
       record: 'रिकॉर्ड',
       recording: 'रोकें',
       end: 'काटें',
@@ -261,6 +271,11 @@
       camOn: 'Cam On',
       camOff: 'Cam Off',
       flip: 'Flip',
+      speakerOn: 'Speaker',
+      speakerOff: 'Earpiece',
+      hold: 'Hold',
+      onHold: 'Hold Par',
+      peerHoldMsg: 'AAPKE DOST NE CALL KO HOLD PAR RAKHA HAI',
       record: 'Record',
       recording: 'Stop Rec',
       end: 'End',
@@ -399,7 +414,12 @@
     declineCallBtn: document.getElementById('declineCallBtn'),
     activeCallOverlay: document.getElementById('activeCallOverlay'),
     remoteVideo: document.getElementById('remoteVideo'),
+    remoteFreezeCanvas: document.getElementById('remoteFreezeCanvas'),
+    localVideoWrap: document.getElementById('localVideoWrap'),
     localVideo: document.getElementById('localVideo'),
+    localFreezeCanvas: document.getElementById('localFreezeCanvas'),
+    peerHoldBanner: document.getElementById('peerHoldBanner'),
+    peerHoldText: document.getElementById('peerHoldText'),
     voiceStage: document.getElementById('voiceStage'),
     activePeerAvatar: document.getElementById('activePeerAvatar'),
     activePeerName: document.getElementById('activePeerName'),
@@ -418,6 +438,13 @@
     lblCamCtrl: document.getElementById('lblCamCtrl'),
     flipCamBtn: document.getElementById('flipCamBtn'),
     lblFlipCtrl: document.getElementById('lblFlipCtrl'),
+    callDock: document.getElementById('callDock'),
+    toggleSpeakerBtn: document.getElementById('toggleSpeakerBtn'),
+    speakerCtrlIcon: document.getElementById('speakerCtrlIcon'),
+    lblSpeakerCtrl: document.getElementById('lblSpeakerCtrl'),
+    toggleHoldBtn: document.getElementById('toggleHoldBtn'),
+    holdCtrlIcon: document.getElementById('holdCtrlIcon'),
+    lblHoldCtrl: document.getElementById('lblHoldCtrl'),
     recordCallBtn: document.getElementById('recordCallBtn'),
     recordCtrlIcon: document.getElementById('recordCtrlIcon'),
     lblRecordCtrl: document.getElementById('lblRecordCtrl'),
@@ -470,6 +497,9 @@
   let pendingIceCandidates = [];
   let micEnabled = true;
   let camEnabled = true;
+  let speakerEnabled = false;
+  let isOnHold = false;
+  let peerOnHold = false;
   let facingMode = 'user';
   let callTimerInterval = null;
   let callStartedAt = 0;
@@ -685,6 +715,7 @@
     els.lblAccept.textContent = t('accept');
     els.lblFlipCtrl.textContent = t('flip');
     els.lblEndCtrl.textContent = t('end');
+    els.peerHoldText.textContent = t('peerHoldMsg');
 
     setWsStatus(wsConnState);
     updateControlButtons();
@@ -1366,6 +1397,10 @@
           await handleRemoteIceCandidate(msg);
           break;
 
+        case 'call-hold':
+          handleRemoteCallHold(msg);
+          break;
+
         case 'call-busy':
           showToast(t('busyMsg'));
           cleanupCallUI();
@@ -1566,9 +1601,11 @@
     setCallUiStatus(statusLabel);
 
     els.voiceStage.classList.toggle('hidden', isVideo);
-    els.localVideo.classList.toggle('hidden', !isVideo);
+    els.localVideoWrap.classList.toggle('hidden', !isVideo);
     els.toggleCamBtn.classList.toggle('hidden', !isVideo);
     els.flipCamBtn.classList.toggle('hidden', !isVideo);
+    els.callDock.classList.toggle('video-dock', isVideo);
+    els.callDock.classList.toggle('audio-dock', !isVideo);
 
     els.recordCtrlIcon.src = isVideo
       ? '/assets/icons/video-call-record.png'
@@ -1576,6 +1613,16 @@
 
     micEnabled = true;
     camEnabled = isVideo;
+    speakerEnabled = isVideo;
+    isOnHold = false;
+    peerOnHold = false;
+    els.remoteVideo.muted = false;
+    els.peerHoldBanner.classList.add('hidden');
+    els.localFreezeCanvas.classList.add('hidden');
+    els.remoteFreezeCanvas.classList.add('hidden');
+    try {
+      window.KBKSAndroid?.setSpeakerphone?.(speakerEnabled);
+    } catch {}
     updateControlButtons();
     els.activeCallOverlay.classList.remove('hidden');
   }
@@ -1589,8 +1636,52 @@
     els.camCtrlIcon.src = camEnabled ? '/assets/icons/cam-on.png' : '/assets/icons/cam-off.png';
     els.lblCamCtrl.textContent = camEnabled ? t('camOn') : t('camOff');
 
+    els.toggleSpeakerBtn.classList.toggle('active-speaker', speakerEnabled);
+    els.speakerCtrlIcon.src = speakerEnabled
+      ? '/assets/icons/speaker-on.png'
+      : '/assets/icons/speaker-off.png';
+    els.lblSpeakerCtrl.textContent = speakerEnabled ? t('speakerOn') : t('speakerOff');
+
+    els.toggleHoldBtn.classList.toggle('holding', isOnHold);
+    els.lblHoldCtrl.textContent = isOnHold ? t('onHold') : t('hold');
+
     els.recordCallBtn.classList.toggle('recording', isRecording);
     els.lblRecordCtrl.textContent = isRecording ? t('recording') : t('record');
+  }
+
+  function captureFrozenVideoFrame(videoEl, canvasEl, mirror = false) {
+    try {
+      const w = videoEl.videoWidth || 360;
+      const h = videoEl.videoHeight || 640;
+      canvasEl.width = w;
+      canvasEl.height = h;
+      const ctx = canvasEl.getContext('2d');
+      ctx.save();
+      if (mirror) {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(videoEl, 0, 0, w, h);
+      ctx.restore();
+      canvasEl.classList.remove('hidden');
+    } catch {}
+  }
+
+  function handleRemoteCallHold(msg) {
+    if (!callState || msg.fromUserId !== callState.peerId) return;
+    peerOnHold = Boolean(msg.held);
+    if (peerOnHold) {
+      els.peerHoldText.textContent = t('peerHoldMsg');
+      els.peerHoldBanner.classList.remove('hidden');
+      if (callState.callType === 'video') {
+        captureFrozenVideoFrame(els.remoteVideo, els.remoteFreezeCanvas, false);
+      }
+      setCallUiStatus(t('onHold'));
+    } else {
+      els.peerHoldBanner.classList.add('hidden');
+      els.remoteFreezeCanvas.classList.add('hidden');
+      setCallUiStatus(t('connected'));
+    }
   }
 
   async function startOutgoingCall({ peerId, peerUsername, callType }) {
@@ -1803,7 +1894,7 @@
   }
 
   els.toggleMicBtn.addEventListener('click', () => {
-    if (!localStream) return;
+    if (!localStream || isOnHold) return;
     micEnabled = !micEnabled;
     localStream.getAudioTracks().forEach((tr) => {
       tr.enabled = micEnabled;
@@ -1812,11 +1903,56 @@
   });
 
   els.toggleCamBtn.addEventListener('click', () => {
-    if (!localStream) return;
+    if (!localStream || isOnHold) return;
     camEnabled = !camEnabled;
     localStream.getVideoTracks().forEach((tr) => {
       tr.enabled = camEnabled;
     });
+    updateControlButtons();
+  });
+
+  els.toggleSpeakerBtn.addEventListener('click', () => {
+    if (!callState) return;
+    speakerEnabled = !speakerEnabled;
+    try {
+      window.KBKSAndroid?.setSpeakerphone?.(speakerEnabled);
+    } catch {}
+    updateControlButtons();
+  });
+
+  els.toggleHoldBtn.addEventListener('click', () => {
+    if (!callState || !localStream) return;
+    isOnHold = !isOnHold;
+    if (isOnHold) {
+      micEnabled = false;
+      localStream.getAudioTracks().forEach((tr) => {
+        tr.enabled = false;
+      });
+      els.remoteVideo.muted = true;
+      if (callState.callType === 'video') {
+        captureFrozenVideoFrame(els.localVideo, els.localFreezeCanvas, facingMode === 'user');
+        camEnabled = false;
+        localStream.getVideoTracks().forEach((tr) => {
+          tr.enabled = false;
+        });
+      }
+      setCallUiStatus(t('onHold'));
+    } else {
+      micEnabled = true;
+      localStream.getAudioTracks().forEach((tr) => {
+        tr.enabled = true;
+      });
+      els.remoteVideo.muted = false;
+      if (callState.callType === 'video') {
+        els.localFreezeCanvas.classList.add('hidden');
+        camEnabled = true;
+        localStream.getVideoTracks().forEach((tr) => {
+          tr.enabled = true;
+        });
+      }
+      setCallUiStatus(peerOnHold ? t('onHold') : t('connected'));
+    }
+    wsSend({ type: 'call-hold', toUserId: callState.peerId, held: isOnHold });
     updateControlButtons();
   });
 
@@ -2087,6 +2223,16 @@
     remoteStream = null;
     els.localVideo.srcObject = null;
     els.remoteVideo.srcObject = null;
+    els.remoteVideo.muted = false;
+    els.localFreezeCanvas.classList.add('hidden');
+    els.remoteFreezeCanvas.classList.add('hidden');
+    els.peerHoldBanner.classList.add('hidden');
+    isOnHold = false;
+    peerOnHold = false;
+    speakerEnabled = false;
+    try {
+      window.KBKSAndroid?.setSpeakerphone?.(false);
+    } catch {}
     callState = null;
     pendingOffer = null;
     pendingIceCandidates = [];

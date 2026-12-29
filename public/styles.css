@@ -1105,21 +1105,94 @@ html, body {
   font-size: 0.92rem;
 }
 
-.local-video {
+.remote-freeze-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.7);
+  transform: scale(1.12);
+  z-index: 3;
+}
+
+.peer-hold-banner {
+  position: absolute;
+  top: 96px;
+  left: 18px;
+  right: 18px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: rgba(20, 16, 4, 0.88);
+  border: 2px solid #facc15;
+  color: #fef08a;
+  font-size: 0.96rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.78), 0 0 44px rgba(245, 158, 11, 0.45);
+  animation: holdBannerPulse 1.5s ease-in-out infinite alternate;
+}
+
+.hold-glow-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #facc15;
+  box-shadow: 0 0 12px #facc15;
+  flex-shrink: 0;
+}
+
+@keyframes holdBannerPulse {
+  from {
+    transform: scale(0.99);
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.65), 0 0 32px rgba(245, 158, 11, 0.35);
+  }
+  to {
+    transform: scale(1.015);
+    box-shadow: 0 0 28px rgba(250, 204, 21, 0.95), 0 0 56px rgba(245, 158, 11, 0.6);
+  }
+}
+
+.local-video-wrap {
   position: absolute;
   right: 14px;
-  bottom: 108px;
+  bottom: 168px;
   width: 108px;
-  height: 152px;
+  height: 150px;
   border-radius: 22px;
-  object-fit: cover;
+  overflow: hidden;
   border: 1.5px solid rgba(255, 255, 255, 0.35);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
   z-index: 6;
   background: #1c1c1e;
 }
 
+.local-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .local-video.mirrored { transform: scaleX(-1); }
+
+.local-freeze-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.75);
+  transform: scale(1.14);
+  z-index: 2;
+}
 
 .ios-call-dock-wrap {
   position: absolute;
@@ -1142,6 +1215,18 @@ html, body {
   -webkit-backdrop-filter: blur(30px) saturate(190%);
 }
 
+.glass-dock.audio-dock {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.glass-dock.video-dock {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.glass-dock.video-dock .skeuo-ctrl-btn.hangup {
+  grid-column: span 2;
+}
+
 .skeuo-ctrl-btn {
   border: 0.5px solid var(--border-glass);
   border-radius: 20px;
@@ -1160,6 +1245,17 @@ html, body {
 .skeuo-ctrl-btn.off {
   border-color: rgba(255, 69, 58, 0.45);
   background: rgba(255, 69, 58, 0.16);
+}
+
+.skeuo-ctrl-btn.holding {
+  border: 2px solid #facc15;
+  box-shadow: 0 0 14px #facc15, 0 0 28px rgba(250, 204, 21, 0.78), var(--skeuo-shadow);
+  animation: holdBtnGlow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes holdBtnGlow {
+  from { box-shadow: 0 0 10px #facc15, 0 0 20px rgba(250, 204, 21, 0.55), var(--skeuo-shadow); }
+  to { box-shadow: 0 0 18px #facc15, 0 0 34px rgba(250, 204, 21, 0.9), var(--skeuo-shadow); }
 }
 
 .skeuo-ctrl-btn.recording {

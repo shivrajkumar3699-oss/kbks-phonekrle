@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
 </head>
 <body>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -290,12 +290,18 @@
   <section id="activeCallOverlay" class="active-call hidden" aria-modal="true" role="dialog">
     <div class="call-stage">
       <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+      <canvas id="remoteFreezeCanvas" class="remote-freeze-canvas hidden"></canvas>
 
       <div id="voiceStage" class="voice-stage hidden">
         <div class="pulse-avatar big" id="activePeerAvatar">K</div>
         <h2 id="activePeerName">@friend</h2>
         <p id="activeCallState" class="call-state-text"></p>
         <p id="callTimer" class="call-timer">00:00</p>
+      </div>
+
+      <div id="peerHoldBanner" class="peer-hold-banner hidden" role="status" aria-live="assertive">
+        <span class="hold-glow-dot"></span>
+        <span id="peerHoldText">YOUR FRIEND HAS PUT YOUR CALL ON HOLD</span>
       </div>
 
       <div class="glass-hud call-top-hud">
@@ -309,11 +315,14 @@
         </div>
       </div>
 
-      <video id="localVideo" class="local-video mirrored" autoplay muted playsinline></video>
+      <div id="localVideoWrap" class="local-video-wrap">
+        <video id="localVideo" class="local-video mirrored" autoplay muted playsinline></video>
+        <canvas id="localFreezeCanvas" class="local-freeze-canvas hidden"></canvas>
+      </div>
     </div>
 
     <div class="ios-call-dock-wrap">
-      <div class="glass-dock call-controls">
+      <div id="callDock" class="glass-dock call-controls audio-dock">
         <button id="toggleMicBtn" class="skeuo-ctrl-btn springy" type="button">
           <img id="micCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/mic-on.png" alt="Mic" />
           <span class="ctrl-label" id="lblMicCtrl"></span>
@@ -327,6 +336,16 @@
         <button id="flipCamBtn" class="skeuo-ctrl-btn springy" type="button">
           <span class="ctrl-emoji">🔄</span>
           <span class="ctrl-label" id="lblFlipCtrl"></span>
+        </button>
+
+        <button id="toggleSpeakerBtn" class="skeuo-ctrl-btn springy" type="button">
+          <img id="speakerCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/speaker-off.png" alt="Speaker" />
+          <span class="ctrl-label" id="lblSpeakerCtrl"></span>
+        </button>
+
+        <button id="toggleHoldBtn" class="skeuo-ctrl-btn springy" type="button">
+          <img id="holdCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/hold.png" alt="Hold" />
+          <span class="ctrl-label" id="lblHoldCtrl"></span>
         </button>
 
         <button id="recordCallBtn" class="skeuo-ctrl-btn springy" type="button">
@@ -365,6 +384,6 @@
     })();
   </script>
   <script src="/vendor/lame.min.js"></script>
-  <script src="/app.js?v=3"></script>
+  <script src="/app.js?v=4"></script>
 </body>
 </html>

@@ -568,6 +568,15 @@ async function createAppServer(options = {}) {
           break;
         }
 
+        case 'call-hold': {
+          sendToUser(targetId, {
+            type: 'call-hold',
+            fromUserId: userId,
+            held: Boolean(msg.held)
+          });
+          break;
+        }
+
         case 'call-reject':
         case 'call-cancel':
         case 'call-end': {
