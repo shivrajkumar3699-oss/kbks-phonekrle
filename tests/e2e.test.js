@@ -64,7 +64,8 @@ async function run() {
     port: 0,
     databaseUrl: '',
     localFilePath: localDbPath,
-    jwtSecret: 'test-secret-kbks'
+    jwtSecret: 'test-secret-kbks',
+    ringTimeoutMs: 700
   });
 
   const baseUrl = `http://127.0.0.1:${srv.port}`;
@@ -170,6 +171,8 @@ async function run() {
       callType: 'video',
       sdp: { type: 'offer', sdp: 'v=0-mock-offer' }
     }));
+    const firstRinging = await wsA.waitFor((m) => m.type === 'call-ringing');
+    assert.strictEqual(firstRinging.waitingForUser, false);
     const incoming = await wsB.waitFor((m) => m.type === 'incoming-call');
     assert.strictEqual(incoming.fromUsername, 'Shivraj_01');
     assert.strictEqual(incoming.callType, 'video');
@@ -193,6 +196,63 @@ async function run() {
     wsB.send(JSON.stringify({ type: 'call-end', toUserId: userA.id }));
     const ended = await wsA.waitFor((m) => m.type === 'call-end');
     assert.strictEqual(ended.fromUserId, userB.id);
+
+    // 10. Pending ringing call delivered when receiver opens app / reconnects within ring window
+    await new Promise((r) => {
+      wsB.once('close', r);
+      wsB.close();
+    });
+    await wsA.waitFor((m) => m.type === 'presence' && m.userId === userB.id && m.online === false);
+    wsA.send(JSON.stringify({
+      type: 'call-offer',
+      toUserId: userB.id,
+      callType: 'audio',
+      sdp: { type: 'offer', sdp: 'v=0-pending-offer' }
+    }));
+    const ringingAck = await wsA.waitFor((m) => m.type === 'call-ringing');
+    assert.strictEqual(ringingAck.waitingForUser, true);
+    wsA.send(JSON.stringify({
+      type: 'ice-candidate',
+      toUserId: userB.id,
+      candidate: { candidate: 'candidate:2 1 UDP 2122252543 1.2.3.4 50001 typ host' }
+    }));
+
+    wsB = await connectWs(wsUrl, tokenB);
+    await wsB.waitFor((m) => m.type === 'connected');
+    const deliveredLater = await wsB.waitFor((m) => m.type === 'incoming-call');
+    assert.strictEqual(deliveredLater.fromUsername, 'Shivraj_01');
+    assert.strictEqual(deliveredLater.callType, 'audio');
+    const bufferedCand = await wsB.waitFor((m) => m.type === 'ice-candidate');
+    assert(bufferedCand.candidate.candidate.includes('candidate:2'));
+
+    // 11. Ring timeout triggers call-timeout with peerUsername and call-cancel for receiver
+    const timedOut = await wsA.waitFor((m) => m.type === 'call-timeout');
+    assert.strictEqual(timedOut.peerUsername, 'Dost_02');
+    const autoCancelled = await wsB.waitFor((m) => m.type === 'call-cancel');
+    assert.strictEqual(autoCancelled.reason, 'timeout');
+
+    // 12. Verify all 5 ringtones, 9 custom icons, and lame.min.js are served with 200
+    const requiredAssets = [
+      '/vendor/lame.min.js',
+      '/ringtones/japanese%20folk.mp3',
+      '/ringtones/moonlight.mp3',
+      '/ringtones/sunshine.mp3',
+      '/ringtones/universfield.mp3',
+      '/ringtones/water%20droplets.mp3',
+      '/assets/icons/audio-call-record.png',
+      '/assets/icons/video-call-record.png',
+      '/assets/icons/call-pick.png',
+      '/assets/icons/call-end.png',
+      '/assets/icons/mic-on.png',
+      '/assets/icons/mic-off.png',
+      '/assets/icons/cam-on.png',
+      '/assets/icons/cam-off.png',
+      '/assets/icons/video-call.png'
+    ];
+    for (const asset of requiredAssets) {
+      const r = await fetch(`${baseUrl}${asset}`);
+      assert.strictEqual(r.status, 200, `Asset ${asset} returned ${r.status}`);
+    }
 
     console.log('ALL E2E TESTS PASSED!');
   } finally {

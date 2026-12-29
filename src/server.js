@@ -93,6 +93,17 @@ async function createAppServer(options = {}) {
   const userSockets = new Map();
   // Active calls: userId -> peerUserId
   const activeCalls = new Map();
+  // Pending ringing calls waiting up to 60s: targetUserId -> pending call object
+  const pendingCalls = new Map();
+  const RING_TIMEOUT_MS = options.ringTimeoutMs ?? 60000;
+
+  function clearPendingCall(targetUserId) {
+    const entry = pendingCalls.get(targetUserId);
+    if (!entry) return null;
+    clearTimeout(entry.timer);
+    pendingCalls.delete(targetUserId);
+    return entry;
+  }
 
   function isUserOnline(userId) {
     const set = userSockets.get(userId);
@@ -378,6 +389,30 @@ async function createAppServer(options = {}) {
     ws.send(JSON.stringify({ type: 'connected', userId, username: currentUser.username }));
     notifyFriendsPresence(userId);
 
+    // If a friend is currently ringing this user (within 60s window), deliver immediately on connect/reopen
+    const pendingForMe = pendingCalls.get(userId);
+    if (pendingForMe && pendingForMe.expiresAt > Date.now()) {
+      ws.send(
+        JSON.stringify({
+          type: 'incoming-call',
+          fromUserId: pendingForMe.fromUserId,
+          fromUsername: pendingForMe.fromUsername,
+          callType: pendingForMe.callType,
+          sdp: pendingForMe.sdp,
+          remainingMs: Math.max(1000, pendingForMe.expiresAt - Date.now())
+        })
+      );
+      for (const candidate of pendingForMe.iceCandidates) {
+        ws.send(
+          JSON.stringify({
+            type: 'ice-candidate',
+            fromUserId: pendingForMe.fromUserId,
+            candidate
+          })
+        );
+      }
+    }
+
     ws.on('pong', () => {
       ws.isAlive = true;
     });
@@ -407,30 +442,80 @@ async function createAppServer(options = {}) {
 
       switch (msg.type) {
         case 'call-offer': {
-          if (!isUserOnline(targetId)) {
-            ws.send(JSON.stringify({ type: 'call-unavailable', toUserId: targetId, reason: 'offline' }));
-            return;
-          }
           if (isUserBusy(targetId) && activeCalls.get(targetId) !== userId) {
             ws.send(JSON.stringify({ type: 'call-busy', toUserId: targetId }));
             return;
           }
+          if (isUserBusy(userId) && activeCalls.get(userId) !== targetId) {
+            ws.send(JSON.stringify({ type: 'call-busy', toUserId: targetId }));
+            return;
+          }
+
+          clearPendingCall(targetId);
+          const targetUser = await db.findUserById(targetId);
+          const callType = msg.callType === 'audio' ? 'audio' : 'video';
+          const expiresAt = Date.now() + RING_TIMEOUT_MS;
+
+          const timer = setTimeout(() => {
+            const expired = clearPendingCall(targetId);
+            if (!expired) return;
+            if (activeCalls.get(userId) === targetId) activeCalls.delete(userId);
+            if (activeCalls.get(targetId) === userId) activeCalls.delete(targetId);
+            notifyFriendsPresence(userId);
+            notifyFriendsPresence(targetId);
+
+            sendToUser(userId, {
+              type: 'call-timeout',
+              toUserId: targetId,
+              peerUsername: expired.toUsername
+            });
+            sendToUser(targetId, {
+              type: 'call-cancel',
+              fromUserId: userId,
+              reason: 'timeout'
+            });
+          }, RING_TIMEOUT_MS);
+          timer.unref();
+
+          pendingCalls.set(targetId, {
+            fromUserId: userId,
+            fromUsername: currentUser.username,
+            toUserId: targetId,
+            toUsername: targetUser ? targetUser.username : 'User',
+            callType,
+            sdp: msg.sdp,
+            iceCandidates: [],
+            timer,
+            expiresAt
+          });
+
           activeCalls.set(userId, targetId);
           activeCalls.set(targetId, userId);
           notifyFriendsPresence(userId);
           notifyFriendsPresence(targetId);
 
-          sendToUser(targetId, {
+          const delivered = sendToUser(targetId, {
             type: 'incoming-call',
             fromUserId: userId,
             fromUsername: currentUser.username,
-            callType: msg.callType === 'audio' ? 'audio' : 'video',
-            sdp: msg.sdp
+            callType,
+            sdp: msg.sdp,
+            remainingMs: RING_TIMEOUT_MS
           });
+
+          ws.send(
+            JSON.stringify({
+              type: 'call-ringing',
+              toUserId: targetId,
+              waitingForUser: !delivered,
+              ringDurationMs: RING_TIMEOUT_MS
+            })
+          );
           break;
         }
 
         case 'call-answer': {
+          clearPendingCall(userId);
           sendToUser(targetId, {
             type: 'call-answer',
             fromUserId: userId,
@@ -449,6 +534,10 @@ async function createAppServer(options = {}) {
         }
 
         case 'ice-candidate': {
+          const pending = pendingCalls.get(targetId);
+          if (pending && pending.fromUserId === userId && pending.iceCandidates.length < 60) {
+            pending.iceCandidates.push(msg.candidate);
+          }
           sendToUser(targetId, {
             type: 'ice-candidate',
             fromUserId: userId,
@@ -460,6 +549,8 @@ async function createAppServer(options = {}) {
         case 'call-reject':
         case 'call-cancel':
         case 'call-end': {
+          clearPendingCall(userId);
+          clearPendingCall(targetId);
           if (activeCalls.get(userId) === targetId) activeCalls.delete(userId);
           if (activeCalls.get(targetId) === userId) activeCalls.delete(targetId);
           notifyFriendsPresence(userId);
@@ -485,10 +576,22 @@ async function createAppServer(options = {}) {
           userSockets.delete(userId);
           const peerId = activeCalls.get(userId);
           if (peerId) {
-            activeCalls.delete(userId);
-            if (activeCalls.get(peerId) === userId) activeCalls.delete(peerId);
-            sendToUser(peerId, { type: 'call-end', fromUserId: userId, reason: 'disconnected' });
-            notifyFriendsPresence(peerId);
+            const pendingToPeer = pendingCalls.get(peerId);
+            // If userId was the CALLER and disconnected before peer answered, cancel the call
+            if (pendingToPeer && pendingToPeer.fromUserId === userId) {
+              clearPendingCall(peerId);
+              activeCalls.delete(userId);
+              if (activeCalls.get(peerId) === userId) activeCalls.delete(peerId);
+              sendToUser(peerId, { type: 'call-cancel', fromUserId: userId, reason: 'disconnected' });
+              notifyFriendsPresence(peerId);
+            } else if (!pendingCalls.has(userId)) {
+              // Active established call dropped
+              activeCalls.delete(userId);
+              if (activeCalls.get(peerId) === userId) activeCalls.delete(peerId);
+              sendToUser(peerId, { type: 'call-end', fromUserId: userId, reason: 'disconnected' });
+              notifyFriendsPresence(peerId);
+            }
+            // Note: if pendingCalls.has(userId), keep the 60s ringing call alive so userId gets it upon immediate reconnect/wake!
           }
           notifyFriendsPresence(userId);
         }
@@ -514,6 +617,7 @@ async function createAppServer(options = {}) {
 
   async function shutdown() {
     clearInterval(heartbeat);
+    for (const targetId of [...pendingCalls.keys()]) clearPendingCall(targetId);
     for (const ws of wss.clients) ws.terminate();
     await new Promise((resolve) => wss.close(resolve));
     await new Promise((resolve) => server.close(resolve));

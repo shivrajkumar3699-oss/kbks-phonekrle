@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#070b16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>KBKS PHONEKRLE — Kabhi Bhi Kahi Se Phone Karle</title>
+  <title>KBKS PK — Kabhi Bhi Kahi Se Phone Karle</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -17,47 +20,56 @@
 
   <!-- AUTH SCREEN -->
   <main id="authView" class="auth-shell">
-    <section class="auth-card">
-      <div class="brand-lockup">
-        <div class="brand-badge" aria-hidden="true">📞</div>
-        <div>
-          <h1>KBKS PHONEKRLE</h1>
-          <p class="tagline">Kabhi Bhi Kahi Se Phone Karle</p>
+    <section class="glass-card auth-card">
+      <div class="auth-top-controls">
+        <div class="segmented mini" id="authLangSwitch" role="group" aria-label="Language">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="hi">हिन्दी</button>
+          <button type="button" data-lang="hinglish">Hinglish</button>
+        </div>
+        <div class="segmented mini" id="authThemeSwitch" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="dark">🌙</button>
+          <button type="button" data-theme-choice="light">☀️</button>
+          <button type="button" data-theme-choice="system">📱</button>
         </div>
       </div>
 
-      <p class="intro-note">
-        Bina SIM ke sirf Internet / Wi-Fi par HD Voice &amp; Video Call. Account create karein ya dobara login karein.
-      </p>
+      <div class="brand-hero">
+        <img class="brand-app-icon" src="/icons/icon-192.png" alt="KBKS PK" />
+        <div class="brand-text-wrap">
+          <h1 class="brand-title">KBKS PK</h1>
+          <p class="glow-fullform">Kabhi Bhi Kahi Se Phone Karle</p>
+        </div>
+      </div>
 
-      <div class="tab-switch" role="tablist">
-        <button id="tabLogin" class="tab-btn active" type="button" role="tab" aria-selected="true">Login</button>
-        <button id="tabSignup" class="tab-btn" type="button" role="tab" aria-selected="false">Sign Up</button>
+      <p id="authIntro" class="intro-note"></p>
+
+      <div class="segmented tab-switch" role="tablist">
+        <button id="tabLogin" class="seg-btn active" type="button" role="tab" aria-selected="true"></button>
+        <button id="tabSignup" class="seg-btn" type="button" role="tab" aria-selected="false"></button>
       </div>
 
       <form id="authForm" class="auth-form" autocomplete="on">
         <label class="field">
-          <span>Username</span>
+          <span id="lblUsername"></span>
           <input
             id="authUsername"
             type="text"
             name="username"
-            placeholder="e.g. rahul_99"
             minlength="3"
             maxlength="24"
             autocomplete="username"
             required
           />
-          <small class="hint">3–24 characters (letters, numbers, _ ya .)</small>
+          <small id="hintUsername" class="hint"></small>
         </label>
 
         <label class="field">
-          <span>Password</span>
+          <span id="lblPassword"></span>
           <input
             id="authPassword"
             type="password"
             name="password"
-            placeholder="Kam se kam 4 characters"
             minlength="4"
             maxlength="72"
             autocomplete="current-password"
@@ -67,91 +79,147 @@
 
         <div id="authError" class="error-banner hidden" role="alert"></div>
 
-        <button id="authSubmitBtn" class="primary-btn" type="submit">Login Karein</button>
+        <button id="authSubmitBtn" class="ios-primary-btn springy" type="submit"></button>
       </form>
     </section>
   </main>
 
   <!-- MAIN APP SCREEN -->
   <div id="appView" class="app-shell hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="mini-logo" aria-hidden="true">📞</div>
-        <div>
-          <div class="app-name">KBKS PHONEKRLE</div>
-          <div class="user-sub">
-            <span id="meUsername">@user</span>
-            <span class="dot-sep">•</span>
-            <span id="wsStatus" class="status-pill connecting">Connecting...</span>
+    <header class="glass-topbar">
+      <div class="topbar-brand">
+        <img class="topbar-logo" src="/icons/icon-192.png" alt="KBKS PK" />
+        <div class="topbar-titles">
+          <div class="topbar-row">
+            <span class="app-short-title">KBKS PK</span>
+            <span id="wsStatus" class="status-pill connecting">...</span>
           </div>
+          <div class="glow-fullform small">Kabhi Bhi Kahi Se Phone Karle</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="installBtn" class="ghost-btn hidden" type="button" title="Install App">📲 Install</button>
-        <button id="logoutBtn" class="ghost-btn danger" type="button">Logout</button>
+        <button id="installBtn" class="neu-icon-btn springy hidden" type="button" title="Install">📲</button>
+        <button id="openSettingsBtn" class="neu-icon-btn springy" type="button" title="Settings">⚙️</button>
       </div>
     </header>
 
     <main class="main-content">
+      <!-- BENTO QUICK GRID -->
+      <section class="bento-grid">
+        <div class="glass-card bento-tile bento-profile">
+          <div class="bento-label" id="bentoAccountLabel"></div>
+          <div class="bento-value" id="meUsername">@user</div>
+          <button id="logoutBtn" class="pill-danger-btn springy" type="button"></button>
+        </div>
+
+        <div class="glass-card bento-tile">
+          <div class="bento-label" id="bentoThemeLabel"></div>
+          <div class="segmented mini" id="homeThemeSwitch">
+            <button type="button" data-theme-choice="dark" id="themeBtnDark">Dark</button>
+            <button type="button" data-theme-choice="light" id="themeBtnLight">Light</button>
+            <button type="button" data-theme-choice="system" id="themeBtnSystem">Auto</button>
+          </div>
+        </div>
+
+        <div class="glass-card bento-tile">
+          <div class="bento-label" id="bentoLangLabel"></div>
+          <div class="segmented mini" id="homeLangSwitch">
+            <button type="button" data-lang="en">EN</button>
+            <button type="button" data-lang="hi">हिन्दी</button>
+            <button type="button" data-lang="hinglish">Hinglish</button>
+          </div>
+        </div>
+
+        <button id="bentoRingtoneBtn" class="glass-card bento-tile bento-clickable springy" type="button">
+          <div class="bento-label" id="bentoRingLabel"></div>
+          <div class="bento-ring-name" id="currentRingtoneBadge">japanese folk</div>
+          <span class="bento-hint" id="bentoRingHint"></span>
+        </button>
+      </section>
+
+      <!-- CALL STATUS / MISSED BANNER (e.g., "user" might be busy) -->
+      <section id="callNoticeBanner" class="glass-card notice-banner hidden" role="status">
+        <span id="callNoticeText"></span>
+        <button id="dismissNoticeBtn" class="icon-clear" type="button" aria-label="Dismiss">✕</button>
+      </section>
+
       <!-- SEARCH FRIENDS -->
-      <section class="panel">
+      <section class="glass-card panel">
         <div class="panel-header">
-          <h2>Dost Search Karein</h2>
-          <span class="panel-sub">Username daalkar friend request bhejein</span>
+          <h2 id="searchTitle"></h2>
+          <span id="searchSub" class="panel-sub"></span>
         </div>
         <div class="search-bar">
-          <input
-            id="searchInput"
-            type="search"
-            placeholder="Username likhein (jaise: amit, rohit...)"
-            autocomplete="off"
-          />
-          <button id="searchClearBtn" class="icon-clear hidden" type="button" aria-label="Clear search">✕</button>
+          <input id="searchInput" type="search" autocomplete="off" />
+          <button id="searchClearBtn" class="icon-clear hidden" type="button" aria-label="Clear">✕</button>
         </div>
         <div id="searchResults" class="list-stack"></div>
       </section>
 
       <!-- INCOMING REQUESTS -->
-      <section id="incomingSection" class="panel hidden">
+      <section id="incomingSection" class="glass-card panel hidden">
         <div class="panel-header">
-          <h2>Friend Requests <span id="incomingBadge" class="count-badge">0</span></h2>
+          <h2><span id="incomingTitle"></span> <span id="incomingBadge" class="count-badge">0</span></h2>
         </div>
         <div id="incomingList" class="list-stack"></div>
       </section>
 
       <!-- FRIENDS LIST -->
-      <section class="panel">
+      <section class="glass-card panel">
         <div class="panel-header">
-          <h2>Aapke Friends <span id="friendsBadge" class="count-badge muted">0</span></h2>
-          <button id="refreshBtn" class="link-btn" type="button">↻ Refresh</button>
+          <h2><span id="friendsTitle"></span> <span id="friendsBadge" class="count-badge muted">0</span></h2>
+          <button id="refreshBtn" class="link-btn springy" type="button"></button>
         </div>
         <div id="friendsList" class="list-stack"></div>
       </section>
 
       <!-- OUTGOING REQUESTS -->
-      <section id="outgoingSection" class="panel hidden">
+      <section id="outgoingSection" class="glass-card panel hidden">
         <div class="panel-header">
-          <h2>Bheji Hui Requests</h2>
+          <h2 id="outgoingTitle"></h2>
         </div>
         <div id="outgoingList" class="list-stack"></div>
       </section>
     </main>
   </div>
 
+  <!-- SETTINGS / RINGTONE MODAL SHEET -->
+  <div id="settingsModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+    <section class="glass-card sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="settingsHeading"></h2>
+        <button id="closeSettingsBtn" class="neu-icon-btn springy" type="button">✕</button>
+      </div>
+
+      <div class="sheet-block">
+        <div class="sheet-block-title" id="ringtoneSectionTitle"></div>
+        <div id="ringtoneList" class="ringtone-list"></div>
+
+        <label class="custom-ring-upload springy">
+          <input id="customRingtoneInput" type="file" accept="audio/*" hidden />
+          <span id="customRingtoneBtnLabel"></span>
+        </label>
+        <div id="customRingtoneInfo" class="custom-ring-meta hidden"></div>
+      </div>
+    </section>
+  </div>
+
   <!-- INCOMING CALL OVERLAY -->
   <section id="incomingCallOverlay" class="call-overlay hidden" aria-modal="true" role="dialog">
-    <div class="ring-card">
+    <div class="glass-card ring-card">
       <div class="pulse-avatar" id="incomingAvatar">K</div>
-      <p id="incomingCallLabel" class="call-subtitle">Incoming Video Call...</p>
+      <p id="incomingCallLabel" class="call-subtitle"></p>
       <h2 id="incomingCallerName" class="caller-title">@friend</h2>
+      <p id="incomingCountdown" class="ring-countdown">01:00</p>
       <div class="ring-actions">
-        <button id="declineCallBtn" class="round-action reject" type="button">
-          <span>✕</span>
-          <small>Decline</small>
+        <button id="declineCallBtn" class="round-asset-btn springy" type="button">
+          <img src="/assets/icons/call-end.png" alt="Decline" />
+          <small id="lblDecline"></small>
         </button>
-        <button id="acceptCallBtn" class="round-action accept" type="button">
-          <span>📞</span>
-          <small>Accept</small>
+        <button id="acceptCallBtn" class="round-asset-btn springy" type="button">
+          <img src="/assets/icons/call-pick.png" alt="Accept" />
+          <small id="lblAccept"></small>
         </button>
       </div>
     </div>
@@ -165,41 +233,53 @@
       <div id="voiceStage" class="voice-stage hidden">
         <div class="pulse-avatar big" id="activePeerAvatar">K</div>
         <h2 id="activePeerName">@friend</h2>
-        <p id="activeCallState" class="call-state-text">Calling...</p>
+        <p id="activeCallState" class="call-state-text"></p>
         <p id="callTimer" class="call-timer">00:00</p>
       </div>
 
-      <div class="call-top-hud">
+      <div class="glass-hud call-top-hud">
         <div class="hud-peer">
           <strong id="hudPeerName">@friend</strong>
           <span id="hudStatus">Connecting...</span>
         </div>
-        <span id="hudTimer" class="hud-timer">00:00</span>
+        <div class="hud-right">
+          <span id="recBadge" class="rec-badge hidden">● REC <span id="recTimer">00:00</span></span>
+          <span id="hudTimer" class="hud-timer">00:00</span>
+        </div>
       </div>
 
       <video id="localVideo" class="local-video mirrored" autoplay muted playsinline></video>
     </div>
 
-    <div class="call-controls">
-      <button id="toggleMicBtn" class="ctrl-btn" type="button" title="Mute/Unmute">
-        <span class="ctrl-icon">🎤</span>
-        <span class="ctrl-label">Mic On</span>
+    <div class="glass-dock call-controls">
+      <button id="toggleMicBtn" class="skeuo-ctrl-btn springy" type="button">
+        <img id="micCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/mic-on.png" alt="Mic" />
+        <span class="ctrl-label" id="lblMicCtrl"></span>
       </button>
-      <button id="toggleCamBtn" class="ctrl-btn" type="button" title="Camera On/Off">
-        <span class="ctrl-icon">📹</span>
-        <span class="ctrl-label">Cam On</span>
+
+      <button id="toggleCamBtn" class="skeuo-ctrl-btn springy" type="button">
+        <img id="camCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/cam-on.png" alt="Camera" />
+        <span class="ctrl-label" id="lblCamCtrl"></span>
       </button>
-      <button id="flipCamBtn" class="ctrl-btn" type="button" title="Flip Camera">
-        <span class="ctrl-icon">🔄</span>
-        <span class="ctrl-label">Flip</span>
+
+      <button id="flipCamBtn" class="skeuo-ctrl-btn springy" type="button">
+        <span class="ctrl-emoji">🔄</span>
+        <span class="ctrl-label" id="lblFlipCtrl"></span>
       </button>
-      <button id="hangupBtn" class="ctrl-btn hangup" type="button" title="End Call">
-        <span class="ctrl-icon">📵</span>
-        <span class="ctrl-label">End</span>
+
+      <button id="recordCallBtn" class="skeuo-ctrl-btn springy" type="button">
+        <img id="recordCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/audio-call-record.png" alt="Record" />
+        <span class="ctrl-label" id="lblRecordCtrl"></span>
+      </button>
+
+      <button id="hangupBtn" class="skeuo-ctrl-btn hangup springy" type="button">
+        <img class="ctrl-img-raw" src="/assets/icons/call-end.png" alt="End" />
+        <span class="ctrl-label" id="lblEndCtrl"></span>
       </button>
     </div>
   </section>
 
+  <script src="/vendor/lame.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
