@@ -93,9 +93,9 @@ async function createAppServer(options = {}) {
   const userSockets = new Map();
   // Active calls: userId -> peerUserId
   const activeCalls = new Map();
-  // Pending ringing calls waiting up to 60s: targetUserId -> pending call object
+  // Pending ringing calls waiting up to 45s: targetUserId -> pending call object
   const pendingCalls = new Map();
-  const RING_TIMEOUT_MS = options.ringTimeoutMs ?? 60000;
+  const RING_TIMEOUT_MS = options.ringTimeoutMs ?? 45000;
 
   function clearPendingCall(targetUserId) {
     const entry = pendingCalls.get(targetUserId);

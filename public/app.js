@@ -6,7 +6,7 @@
   const LANG_KEY = 'kbks_pk_lang';
   const THEME_KEY = 'kbks_pk_theme';
   const RINGTONE_KEY = 'kbks_pk_ringtone';
-  const RING_DURATION_MS = 60000;
+  const RING_DURATION_MS = 45000;
 
   const FIXED_RINGTONES = [
     { id: 'japanese folk', name: 'japanese folk', url: '/ringtones/japanese folk.mp3' },
