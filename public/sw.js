@@ -1,5 +1,5 @@
-const CACHE_NAME = 'kbks-pk-v6';
-const APP_SHELL = ['/', '/index.html', '/styles.css?v=6', '/app.js?v=6', '/manifest.json'];
+const CACHE_NAME = 'kbks-pk-v7';
+const APP_SHELL = ['/', '/index.html', '/styles.css?v=7', '/app.js?v=7', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -8,6 +8,7 @@
   const THEME_KEY = 'kbks_pk_theme';
   const RINGTONE_KEY = 'kbks_pk_ringtone';
   const RING_DURATION_MS = 45000;
+  const RINGBACK_URL = '/ringtones/ring-ring.mp3';
 
   const FIXED_RINGTONES = [
     { id: 'japanese folk', name: 'japanese folk', url: '/ringtones/japanese folk.mp3' },
@@ -141,7 +142,20 @@
       recStarted: 'Recording started (saved locally on your device).',
       recSaved: (name) => `Saved to device: ${name}`,
       recUnsupported: 'Recording is not supported on this browser/device.',
-      customRingSaved: (name) => `Custom ringtone set: ${name}`
+      customRingSaved: (name) => `Custom ringtone set: ${name}`,
+      myTuneSection: 'MyTunes (Caller Tune)',
+      myTuneHint: 'Anyone calling you hears this tune until you pick up (saved on your device only).',
+      uploadMyTune: '＋ Upload MyTune from Device',
+      noMyTuneSet: 'No MyTune set (callers hear default Ring Ring)',
+      myTuneActive: 'Callers hear this tune when calling you',
+      myTuneSaved: (name) => `MyTune saved on device: ${name}`,
+      myTuneRemoved: 'MyTune removed.',
+      myTunePreparing: 'Preparing MyTune clip on device...',
+      myTuneTooLarge: 'Audio file could not be compressed under 1.2 MB. Try a shorter clip.',
+      removeBtn: 'Remove',
+      addToCallSearchPlaceholder: 'Search saved friend or username...',
+      savedFriendsHeader: 'Saved Friends',
+      otherUsersHeader: 'Find New Users'
     },
     hi: {
       authIntro: 'बिना सिम के सिर्फ़ इंटरनेट / Wi-Fi से HD वॉइस और वीडियो कॉल करें।',
@@ -266,7 +280,20 @@
       recStarted: 'रिकॉर्डिंग शुरू (आपके फ़ोन में सेव होगी)।',
       recSaved: (name) => `फ़ोन में सेव हो गई: ${name}`,
       recUnsupported: 'इस डिवाइस पर रिकॉर्डिंग समर्थित नहीं है।',
-      customRingSaved: (name) => `कस्टम रिंगटोन सेट हो गई: ${name}`
+      customRingSaved: (name) => `कस्टम रिंगटोन सेट हो गई: ${name}`,
+      myTuneSection: 'मायट्यून्स (कॉलर ट्यून)',
+      myTuneHint: 'जब कोई आपको कॉल करेगा, कॉल उठाने तक उन्हें यह ट्यून सुनाई देगी (सिर्फ़ आपके डिवाइस में सेव)।',
+      uploadMyTune: '＋ डिवाइस से अपनी MyTune चुनें',
+      noMyTuneSet: 'कोई MyTune सेट नहीं है (कॉलर को Ring Ring सुनाई देगा)',
+      myTuneActive: 'आपको कॉल करने वालों को यह ट्यून सुनाई देगी',
+      myTuneSaved: (name) => `MyTune डिवाइस में सेव हो गई: ${name}`,
+      myTuneRemoved: 'MyTune हटा दी गई।',
+      myTunePreparing: 'आपके फ़ोन में MyTune तैयार हो रही है...',
+      myTuneTooLarge: 'फ़ाइल बहुत बड़ी है और 1.2 MB में कंप्रेस नहीं हो सकी। कृपया छोटी क्लिप चुनें।',
+      removeBtn: 'हटाएं',
+      addToCallSearchPlaceholder: 'दोस्त या नया यूज़रनेम खोजें...',
+      savedFriendsHeader: 'सेव किए गए दोस्त',
+      otherUsersHeader: 'अन्य यूज़र्स'
     },
     hinglish: {
       authIntro: 'Bina SIM ke sirf Internet / Wi-Fi par HD Voice & Video Call. Account banayein ya login karein.',
@@ -391,7 +418,20 @@
       recStarted: 'Recording shuru (aapke phone mein save hogi).',
       recSaved: (name) => `Phone mein save ho gayi: ${name}`,
       recUnsupported: 'Is device par recording support nahi hai.',
-      customRingSaved: (name) => `Custom ringtone lag gayi: ${name}`
+      customRingSaved: (name) => `Custom ringtone lag gayi: ${name}`,
+      myTuneSection: 'MyTunes (Caller Tune)',
+      myTuneHint: 'Jab koi aapko call karega, pickup tak unhe ye tune sunai degi (sirf aapke phone mein save).',
+      uploadMyTune: '＋ Phone se Apni MyTune Upload Karein',
+      noMyTuneSet: 'Koi MyTune set nahi hai (caller ko Ring Ring sunai dega)',
+      myTuneActive: 'Aapko call karne walon ko ye tune sunai degi',
+      myTuneSaved: (name) => `MyTune device par save ho gayi: ${name}`,
+      myTuneRemoved: 'MyTune hata di gayi.',
+      myTunePreparing: 'Aapke device par MyTune set ho rahi hai...',
+      myTuneTooLarge: 'File bahut badi hai aur compact nahi ho saki. Thodi chhoti audio clip chunein.',
+      removeBtn: 'Remove',
+      addToCallSearchPlaceholder: 'Saved friend ya username search karein...',
+      savedFriendsHeader: 'Saved Friends',
+      otherUsersHeader: 'Naye Users'
     }
   };
 
@@ -471,6 +511,11 @@
     customRingtoneInput: document.getElementById('customRingtoneInput'),
     customRingtoneBtnLabel: document.getElementById('customRingtoneBtnLabel'),
     customRingtoneInfo: document.getElementById('customRingtoneInfo'),
+    myTuneSectionTitle: document.getElementById('myTuneSectionTitle'),
+    myTuneHint: document.getElementById('myTuneHint'),
+    myTuneStatusCard: document.getElementById('myTuneStatusCard'),
+    myTuneInput: document.getElementById('myTuneInput'),
+    myTuneBtnLabel: document.getElementById('myTuneBtnLabel'),
     settingsPermBlock: document.getElementById('settingsPermBlock'),
     settingsPermTitle: document.getElementById('settingsPermTitle'),
     settingsBgPermBtn: document.getElementById('settingsBgPermBtn'),
@@ -493,6 +538,8 @@
     addToCallTitle: document.getElementById('addToCallTitle'),
     addToCallLimit: document.getElementById('addToCallLimit'),
     closeAddToCallBtn: document.getElementById('closeAddToCallBtn'),
+    addToCallSearchInput: document.getElementById('addToCallSearchInput'),
+    addToCallSearchClear: document.getElementById('addToCallSearchClear'),
     addToCallList: document.getElementById('addToCallList'),
     incomingCallOverlay: document.getElementById('incomingCallOverlay'),
     incomingAvatar: document.getElementById('incomingAvatar'),
@@ -552,6 +599,7 @@
   let themePreference = localStorage.getItem(THEME_KEY) || 'system';
   let selectedRingtoneId = localStorage.getItem(RINGTONE_KEY) || FIXED_RINGTONES[0].id;
   let customRingtoneMeta = null;
+  let myTuneMeta = null;
 
   let authMode = 'login';
   let token = localStorage.getItem(TOKEN_KEY) || '';
@@ -575,7 +623,7 @@
   } catch {
     callHistory = [];
   }
-  let activeBottomTab = 'friends';
+  let activeBottomTab = 'history';
   let historyFilter = 'all';
   let expandedFriendId = null;
 
@@ -589,6 +637,7 @@
   let wsReconnectTimer = null;
   let wsConnState = 'connecting';
   let searchDebounce = null;
+  let addToCallDebounce = null;
   let deferredInstallPrompt = null;
   let sharedIceServers = null;
 
@@ -611,6 +660,9 @@
   let toastTimeout = null;
 
   let ringAudioEl = null;
+  let ringbackAudioEl = null;
+  let ringbackBlobUrl = null;
+  let ringbackCustomApplied = false;
   let previewAudioEl = null;
   let previewingId = null;
   let fallbackRingInterval = null;
@@ -926,6 +978,10 @@
     els.bentoLangLabel.textContent = t('language');
     els.ringtoneSectionTitle.textContent = t('ringtoneSection');
     els.customRingtoneBtnLabel.textContent = t('uploadCustomRingtone');
+    els.myTuneSectionTitle.textContent = t('myTuneSection');
+    els.myTuneHint.textContent = t('myTuneHint');
+    els.myTuneBtnLabel.textContent = t('uploadMyTune');
+    els.addToCallSearchInput.placeholder = t('addToCallSearchPlaceholder');
     els.settingsPermTitle.textContent = t('settingsPermTitle');
     els.settingsBgPermBtn.textContent = t('settingsPermBtn');
     els.aboutSectionTitle.textContent = t('aboutTitle');
@@ -953,6 +1009,7 @@
     renderFriendsState();
     renderCallHistory();
     renderRingtoneList();
+    renderMyTuneCard();
     if (els.searchInput.value.trim()) runSearch();
   }
 
@@ -990,6 +1047,126 @@
       if (selectedRingtoneId === 'custom' && customBlob) b64 = await blobToBase64(customBlob);
       window.KBKSAndroid.setRingtoneConfig(selectedRingtoneId, b64);
     } catch {}
+  }
+
+  async function syncMyTuneToAndroidNative() {
+    if (!window.KBKSAndroid?.setMyTuneConfig) return;
+    try {
+      window.KBKSAndroid.setMyTuneConfig(
+        myTuneMeta?.relayBase64 || '',
+        myTuneMeta?.mimeType || 'audio/mpeg'
+      );
+    } catch {}
+  }
+
+  async function prepareMyTuneClipForDevice(file) {
+    // Prepare a compact <=45s audio clip (<= ~400 KB) so callers hear it instantly while stored ONLY on user device
+    const cleanName = file.name.replace(/\.[^.]+$/, '') || 'MyTune';
+    try {
+      if (window.lamejs && (window.AudioContext || window.webkitAudioContext)) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const decodeCtx = new Ctx();
+        const arrayBuf = await file.arrayBuffer();
+        const decoded = await decodeCtx.decodeAudioData(arrayBuf.slice(0));
+        await decodeCtx.close().catch(() => {});
+
+        const sampleRate = decoded.sampleRate || 44100;
+        const maxSamples = Math.min(decoded.length, Math.floor(sampleRate * 45));
+        const ch0 = decoded.getChannelData(0);
+        const ch1 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : null;
+        const pcm = new Int16Array(maxSamples);
+        for (let i = 0; i < maxSamples; i++) {
+          const val = ch1 ? (ch0[i] + ch1[i]) * 0.5 : ch0[i];
+          const clamped = Math.max(-1, Math.min(1, val));
+          pcm[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+        }
+        const encoder = new window.lamejs.Mp3Encoder(1, sampleRate, 64);
+        const chunks = [];
+        for (let i = 0; i < pcm.length; i += 1152) {
+          const buf = encoder.encodeBuffer(pcm.subarray(i, i + 1152));
+          if (buf.length > 0) chunks.push(buf);
+        }
+        const end = encoder.flush();
+        if (end.length > 0) chunks.push(end);
+        const mp3Blob = new Blob(chunks, { type: 'audio/mpeg' });
+        const b64 = await blobToBase64(mp3Blob);
+        if (b64 && b64.length <= 1700000) {
+          return { name: cleanName, mimeType: 'audio/mpeg', relayBase64: b64, blob: mp3Blob };
+        }
+      }
+    } catch {}
+
+    if (file.size <= 1250000) {
+      const b64 = await blobToBase64(file);
+      return { name: cleanName, mimeType: file.type || 'audio/mpeg', relayBase64: b64, blob: file };
+    }
+    throw new Error(t('myTuneTooLarge'));
+  }
+
+  async function saveMyTuneToDevice(record) {
+    const db = await openRingtoneDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readwrite');
+      if (record) tx.objectStore('files').put(record, 'mytune');
+      else tx.objectStore('files').delete('mytune');
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }
+
+  async function loadMyTuneFromDevice() {
+    try {
+      const db = await openRingtoneDb();
+      const record = await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').get('mytune');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      if (myTuneMeta?.blobUrl) URL.revokeObjectURL(myTuneMeta.blobUrl);
+      if (record && record.blob && record.relayBase64) {
+        myTuneMeta = {
+          name: record.name,
+          mimeType: record.mimeType || 'audio/mpeg',
+          relayBase64: record.relayBase64,
+          blobUrl: URL.createObjectURL(record.blob)
+        };
+      } else {
+        myTuneMeta = null;
+      }
+      await syncMyTuneToAndroidNative();
+    } catch {}
+  }
+
+  function renderMyTuneCard() {
+    if (!els.myTuneStatusCard) return;
+    if (!myTuneMeta) {
+      els.myTuneStatusCard.innerHTML = `
+        <div class="mytune-row">
+          <div class="mytune-name-wrap">
+            <span class="mytune-sub">${escapeHtml(t('noMyTuneSet'))}</span>
+          </div>
+        </div>`;
+      return;
+    }
+    const isPlaying = previewingId === 'mytune';
+    els.myTuneStatusCard.innerHTML = `
+      <div class="mytune-row">
+        <div class="mytune-name-wrap">
+          <span class="mytune-name">🎵 ${escapeHtml(myTuneMeta.name)}</span>
+          <span class="mytune-sub">${escapeHtml(t('myTuneActive'))}</span>
+        </div>
+        <div class="mytune-actions">
+          <button type="button" class="ring-preview-btn pressable" data-preview-mytune="1">
+            ${isPlaying ? t('stop') : t('preview')}
+          </button>
+          <button type="button" class="pill-danger-btn pressable" data-remove-mytune="1">
+            ${escapeHtml(t('removeBtn'))}
+          </button>
+        </div>
+      </div>`;
   }
 
   async function saveCustomRingtoneToDevice(file) {
@@ -1085,18 +1262,39 @@
     e.target.value = '';
   });
 
+  els.myTuneInput.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    showToast(t('myTunePreparing'), 2200);
+    try {
+      const prepared = await prepareMyTuneClipForDevice(file);
+      await saveMyTuneToDevice(prepared);
+      await loadMyTuneFromDevice();
+      renderMyTuneCard();
+      showToast(t('myTuneSaved', prepared.name));
+    } catch (err) {
+      showToast(err?.message || t('myTuneTooLarge'));
+    }
+    e.target.value = '';
+  });
+
   els.openSettingsBtn.addEventListener('click', () => {
     renderRingtoneList();
+    renderMyTuneCard();
     refreshAndroidPermissionUI();
     els.settingsModal.classList.remove('hidden');
   });
   els.closeSettingsBtn.addEventListener('click', () => {
     stopPreviewRingtone();
+    renderRingtoneList();
+    renderMyTuneCard();
     els.settingsModal.classList.add('hidden');
   });
   els.settingsModal.addEventListener('click', (e) => {
     if (e.target === els.settingsModal) {
       stopPreviewRingtone();
+      renderRingtoneList();
+      renderMyTuneCard();
       els.settingsModal.classList.add('hidden');
     }
   });
@@ -1194,6 +1392,34 @@
       fallbackRingInterval = null;
     }
     if (navigator.vibrate) navigator.vibrate(0);
+  }
+
+  function startOutgoingRingback(url = RINGBACK_URL, isCustomMyTune = false) {
+    if (isCustomMyTune && ringbackCustomApplied) return;
+    if (isCustomMyTune) ringbackCustomApplied = true;
+    else ringbackCustomApplied = false;
+
+    if (ringbackAudioEl) {
+      ringbackAudioEl.pause();
+      ringbackAudioEl.currentTime = 0;
+      ringbackAudioEl = null;
+    }
+    ringbackAudioEl = new Audio(url);
+    ringbackAudioEl.loop = true;
+    ringbackAudioEl.play().catch(() => {});
+  }
+
+  function stopOutgoingRingback() {
+    if (ringbackAudioEl) {
+      ringbackAudioEl.pause();
+      ringbackAudioEl.currentTime = 0;
+      ringbackAudioEl = null;
+    }
+    if (ringbackBlobUrl) {
+      URL.revokeObjectURL(ringbackBlobUrl);
+      ringbackBlobUrl = null;
+    }
+    ringbackCustomApplied = false;
   }
 
   // --- PWA Install ---
@@ -1381,7 +1607,7 @@
                   <div class="user-meta">
                     <div class="user-title-row">
                       <span class="user-title">${escapeHtml(display)}</span>
-                      <button class="edit-nick-btn pressable" type="button" data-edit-nick-id="${f.id}" data-edit-nick-user="${escapeHtml(f.username)}" title="Rename">✏️</button>
+                      <button class="edit-nick-btn pressable" type="button" data-edit-nick-id="${f.id}" data-edit-nick-user="${escapeHtml(f.username)}" title="Rename"><img class="theme-icon edit-nick-icon" src="/assets/icons/edit-nickname.png" alt="Rename" /></button>
                     </div>
                     <div class="user-sub-handle">@${escapeHtml(f.username)} • <span class="user-state ${stateClass}">${escapeHtml(stateLabel)}</span></div>
                   </div>
@@ -1564,6 +1790,7 @@
       if (previewingId === id) {
         stopPreviewRingtone();
         renderRingtoneList();
+        renderMyTuneCard();
         return;
       }
       stopPreviewRingtone();
@@ -1580,6 +1807,54 @@
         };
         previewAudioEl.play().catch(() => {});
         renderRingtoneList();
+        renderMyTuneCard();
+      }
+      return;
+    }
+
+    const prevMyTune = e.target.closest('[data-preview-mytune]');
+    if (prevMyTune && myTuneMeta) {
+      if (previewingId === 'mytune') {
+        stopPreviewRingtone();
+        renderMyTuneCard();
+        return;
+      }
+      stopPreviewRingtone();
+      previewingId = 'mytune';
+      previewAudioEl = new Audio(myTuneMeta.blobUrl);
+      previewAudioEl.onended = () => {
+        previewingId = null;
+        renderMyTuneCard();
+      };
+      previewAudioEl.play().catch(() => {});
+      renderRingtoneList();
+      renderMyTuneCard();
+      return;
+    }
+
+    const rmMyTune = e.target.closest('[data-remove-mytune]');
+    if (rmMyTune) {
+      stopPreviewRingtone();
+      await saveMyTuneToDevice(null);
+      await loadMyTuneFromDevice();
+      renderMyTuneCard();
+      showToast(t('myTuneRemoved'));
+      return;
+    }
+
+    const addInCallBtn = e.target.closest('[data-add-in-call-id]');
+    if (addInCallBtn) {
+      const targetUserId = Number(addInCallBtn.dataset.addInCallId);
+      const name = addInCallBtn.dataset.addInCallName;
+      addInCallBtn.disabled = true;
+      try {
+        const res = await api('/api/friends/request', { method: 'POST', body: { targetUserId } });
+        showToast(res.status === 'accepted' ? t('nowFriendsToast', name) : t('reqSentToast', name));
+        await loadFriends();
+        renderAddToCallModal();
+      } catch (err) {
+        showToast(err.message);
+        addInCallBtn.disabled = false;
       }
       return;
     }
@@ -1728,6 +2003,28 @@
         case 'call-hold':
           handleRemoteCallHold(msg);
           break;
+
+        case 'mytune-audio': {
+          if (
+            callState &&
+            callState.direction === 'outgoing' &&
+            !callTimerInterval &&
+            Number(msg.fromUserId) === Number(callState.primaryPeerId) &&
+            msg.dataBase64 &&
+            !ringbackCustomApplied
+          ) {
+            try {
+              const bin = atob(msg.dataBase64);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              const blob = new Blob([bytes], { type: msg.mimeType || 'audio/mpeg' });
+              if (ringbackBlobUrl) URL.revokeObjectURL(ringbackBlobUrl);
+              ringbackBlobUrl = URL.createObjectURL(blob);
+              startOutgoingRingback(ringbackBlobUrl, true);
+            } catch {}
+          }
+          break;
+        }
 
         case 'call-busy':
           showToast(t('busyMsg'));
@@ -2099,6 +2396,7 @@
   }
 
   function startCallTimer() {
+    stopOutgoingRingback();
     if (callTimerInterval) return;
     callStartedAt = Date.now();
     callTimerInterval = setInterval(() => {
@@ -2223,37 +2521,99 @@
     updateConferenceLayout();
   }
 
-  // --- Add Friends to Conference Picker ---
-  els.addToCallBtn.addEventListener('click', () => {
+  // --- Add Friends to Conference Picker (Saved Friends + Live Username Search) ---
+  async function renderAddToCallModal() {
     if (!callState) return;
     const maxUsers = callState.callType === 'audio' ? 10 : 9;
     const currentCount = callState.peers.size + 1;
     els.addToCallLimit.textContent = t('addToCallLimitText', currentCount, maxUsers);
 
-    const candidates = friendsState.friends.filter(
-      (f) => f.online && !f.busy && !callState.peers.has(f.id)
-    );
-    if (candidates.length === 0) {
-      els.addToCallList.innerHTML = `<div class="empty-state">${escapeHtml(t('noOnlineInvite'))}</div>`;
-    } else {
-      els.addToCallList.innerHTML = candidates
+    const q = els.addToCallSearchInput.value.trim();
+    const ql = q.toLowerCase();
+    els.addToCallSearchClear.classList.toggle('hidden', !q);
+
+    const savedCandidates = friendsState.friends
+      .filter((f) => !callState.peers.has(f.id))
+      .filter((f) => {
+        if (!ql) return true;
+        const nick = (nicknamesMap[String(f.id)] || '').toLowerCase();
+        return f.username.toLowerCase().includes(ql) || nick.includes(ql);
+      })
+      .sort((a, b) => Number(b.online && !b.busy) - Number(a.online && !a.busy));
+
+    let html = '';
+    if (savedCandidates.length > 0) {
+      html += `<div class="ring-item" style="padding:7px 14px;"><small class="panel-sub">${escapeHtml(t('savedFriendsHeader'))}</small></div>`;
+      html += savedCandidates
         .map((f) => {
           const disp = getDisplayName(f.id, f.username);
+          const sc = f.busy ? 'busy' : f.online ? 'online' : '';
+          const sl = f.busy ? t('onCall') : f.online ? t('online') : t('offline');
+          const right =
+            f.online && !f.busy
+              ? `<button class="btn-sm add pressable" data-invite-id="${f.id}" data-invite-name="${escapeHtml(f.username)}">${escapeHtml(t('inviteBtn'))}</button>`
+              : `<span class="btn-sm muted">${escapeHtml(sl)}</span>`;
           return `
             <div class="user-row">
               <div class="user-left">
-                <div class="avatar">${escapeHtml(getAvatarInitial(disp))}</div>
+                <div class="avatar">${escapeHtml(getAvatarInitial(disp))}<span class="avatar-dot ${sc}"></span></div>
                 <div class="user-meta">
                   <div class="user-title">${escapeHtml(disp)}</div>
-                  <div class="user-sub-handle">@${escapeHtml(f.username)}</div>
+                  <div class="user-sub-handle">@${escapeHtml(f.username)} • <span class="user-state ${sc}">${escapeHtml(sl)}</span></div>
                 </div>
               </div>
-              <button class="btn-sm add pressable" data-invite-id="${f.id}" data-invite-name="${escapeHtml(f.username)}">${escapeHtml(t('inviteBtn'))}</button>
+              ${right}
             </div>`;
         })
         .join('');
     }
+
+    if (q) {
+      try {
+        const { users } = await api(`/api/users/search?q=${encodeURIComponent(q)}`);
+        const others = users.filter((u) => !callState.peers.has(u.id) && u.relation !== 'friends');
+        if (others.length > 0) {
+          html += `<div class="ring-item" style="padding:7px 14px;"><small class="panel-sub">${escapeHtml(t('otherUsersHeader'))}</small></div>`;
+          html += others
+            .map((u) => {
+              const disp = getDisplayName(u.id, u.username);
+              let action = `<button class="btn-sm add pressable" data-add-in-call-id="${u.id}" data-add-in-call-name="${escapeHtml(u.username)}">${escapeHtml(t('addFriend'))}</button>`;
+              if (u.relation === 'outgoing') action = `<span class="btn-sm muted">${escapeHtml(t('sent'))}</span>`;
+              else if (u.relation === 'incoming') action = `<button class="btn-sm accept pressable" data-add-in-call-id="${u.id}" data-add-in-call-name="${escapeHtml(u.username)}">${escapeHtml(t('accept'))}</button>`;
+              return `
+                <div class="user-row">
+                  <div class="user-left">
+                    <div class="avatar">${escapeHtml(getAvatarInitial(disp))}</div>
+                    <div class="user-meta">
+                      <div class="user-title">${escapeHtml(disp)}</div>
+                      <div class="user-sub-handle">@${escapeHtml(u.username)} • <span class="user-state ${u.online ? 'online' : ''}">${escapeHtml(u.online ? t('online') : t('offline'))}</span></div>
+                    </div>
+                  </div>
+                  ${action}
+                </div>`;
+            })
+            .join('');
+        }
+      } catch {}
+    }
+
+    els.addToCallList.innerHTML = html || `<div class="empty-state">${escapeHtml(q ? t('noUserMatch', q) : t('noFriends'))}</div>`;
+  }
+
+  els.addToCallBtn.addEventListener('click', () => {
+    if (!callState) return;
+    els.addToCallSearchInput.value = '';
+    renderAddToCallModal();
     els.addToCallModal.classList.remove('hidden');
+  });
+
+  els.addToCallSearchInput.addEventListener('input', () => {
+    clearTimeout(addToCallDebounce);
+    addToCallDebounce = setTimeout(renderAddToCallModal, 220);
+  });
+  els.addToCallSearchClear.addEventListener('click', () => {
+    els.addToCallSearchInput.value = '';
+    renderAddToCallModal();
   });
 
   els.closeAddToCallBtn.addEventListener('click', () => els.addToCallModal.classList.add('hidden'));
@@ -2299,6 +2659,7 @@
       await connection.setLocalDescription(offer);
 
       wsSend({ type: 'call-offer', toUserId: peerId, callType, sdp: connection.localDescription });
+      startOutgoingRingback(RINGBACK_URL, false);
 
       clearTimeout(outgoingRingTimer);
       outgoingRingTimer = setTimeout(() => {
@@ -2332,6 +2693,14 @@
     if (pendingOffer && pendingOffer.fromUserId === msg.fromUserId) return;
 
     pendingOffer = msg;
+    if (myTuneMeta?.relayBase64 && !msg.isConference) {
+      wsSend({
+        type: 'mytune-audio',
+        toUserId: msg.fromUserId,
+        mimeType: myTuneMeta.mimeType,
+        dataBase64: myTuneMeta.relayBase64
+      });
+    }
     if (autoAcceptFromUserId && Number(autoAcceptFromUserId) === Number(msg.fromUserId)) {
       autoAcceptFromUserId = null;
       clearTimeout(autoAcceptExpireTimer);
@@ -2483,6 +2852,7 @@
 
   async function handleCallAnswer(msg) {
     if (!callState) return;
+    stopOutgoingRingback();
     const entry = callState.peers.get(msg.fromUserId);
     if (!entry?.pc) return;
     clearTimeout(outgoingRingTimer);
@@ -2920,6 +3290,7 @@
   function cleanupCallUI() {
     stopCallRecording();
     stopRingtone();
+    stopOutgoingRingback();
     releaseWakeLock();
     clearTimeout(outgoingRingTimer);
     clearInterval(incomingRingCountdownTimer);
@@ -2962,8 +3333,11 @@
     applyTheme(themePreference);
     applyLanguage(currentLang);
     await loadCustomRingtoneFromDevice();
+    await loadMyTuneFromDevice();
     renderRingtoneList();
+    renderMyTuneCard();
     loadApkDownloadCard();
+    switchBottomTab('history');
 
     if (!token) {
       showAuthScreen();

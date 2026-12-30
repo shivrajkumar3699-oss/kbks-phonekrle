@@ -727,10 +727,19 @@ html, body {
 .edit-nick-btn {
   border: 0;
   background: transparent;
-  padding: 2px 5px;
-  font-size: 0.78rem;
-  opacity: 0.72;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.76;
   cursor: pointer;
+}
+
+.edit-nick-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: block;
 }
 
 /* Smaller, dimmer username below nickname (#3) */
@@ -894,6 +903,15 @@ html, body {
   padding: 10px;
 }
 
+/* Conference invite sheet must render above active call overlay (z-index: 180) */
+#addToCallModal {
+  z-index: 220;
+}
+
+.sheet-search-wrap {
+  margin-bottom: 12px;
+}
+
 .sheet-card {
   width: 100%;
   max-width: 540px;
@@ -1015,6 +1033,49 @@ html, body {
   font-size: 0.78rem;
   color: var(--label-2);
   text-align: center;
+}
+
+.mytune-hint {
+  margin: 0 0 8px 6px;
+  font-size: 0.77rem;
+  color: var(--label-2);
+  line-height: 1.35;
+}
+
+.mytune-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+}
+
+.mytune-name-wrap {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mytune-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mytune-sub {
+  font-size: 0.73rem;
+  color: var(--label-2);
+}
+
+.mytune-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .about-list .about-row {

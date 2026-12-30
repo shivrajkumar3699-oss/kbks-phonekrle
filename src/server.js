@@ -150,9 +150,13 @@ async function createAppServer(options = {}) {
     const roomId = userRoom.get(userId);
     if (!roomId) return false;
     userRoom.delete(userId);
+    activeCalls.delete(userId);
     const room = rooms.get(roomId);
     if (!room) return true;
     room.members.delete(userId);
+    for (const [k, v] of activeCalls.entries()) {
+      if (v === userId && !userRoom.has(k)) activeCalls.delete(k);
+    }
     notifyFriendsPresence(userId);
 
     const remaining = [...room.members.values()];
@@ -802,6 +806,22 @@ async function createAppServer(options = {}) {
             roomId: msg.roomId,
             sdp: msg.sdp,
             candidate: msg.candidate
+          });
+          break;
+        }
+
+        case 'mytune-audio': {
+          // Ephemeral device-to-caller MyTune relay while ringing (zero server/DB storage)
+          const pendingForMe = pendingCalls.get(userId);
+          if (!pendingForMe || pendingForMe.fromUserId !== targetId) break;
+          const b64 = typeof msg.dataBase64 === 'string' ? msg.dataBase64 : '';
+          if (!b64 || b64.length > 1800000) break;
+          const mimeType = typeof msg.mimeType === 'string' ? msg.mimeType.slice(0, 64) : 'audio/mpeg';
+          sendToUser(targetId, {
+            type: 'mytune-audio',
+            fromUserId: userId,
+            mimeType,
+            dataBase64: b64
           });
           break;
         }

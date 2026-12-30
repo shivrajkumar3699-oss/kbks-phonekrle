@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
 </head>
 <body>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -143,8 +143,8 @@
         <button id="dismissNoticeBtn" class="icon-clear" type="button" aria-label="Dismiss">✕</button>
       </section>
 
-      <!-- LEFT TAB: HISTORY -->
-      <section id="historyTabPanel" class="tab-panel hidden">
+      <!-- LEFT TAB: HISTORY (Default tab on launch) -->
+      <section id="historyTabPanel" class="tab-panel">
         <div class="large-title-row">
           <h1 class="ios-large-title" id="historyLargeTitle">History</h1>
           <div class="history-head-actions">
@@ -165,7 +165,7 @@
       </section>
 
       <!-- RIGHT TAB: FRIENDS -->
-      <section id="friendsTabPanel" class="tab-panel">
+      <section id="friendsTabPanel" class="tab-panel hidden">
         <div class="large-title-row">
           <h1 class="ios-large-title" id="friendsLargeTitle">Friends</h1>
           <div class="profile-chip">
@@ -211,11 +211,11 @@
 
     <!-- BOTTOM TAB BAR (Left: History, Right: Friends — matches reference image!) -->
     <nav class="ios-tabbar" role="tablist" aria-label="Primary Tabs">
-      <button id="tabHistoryBtn" class="tabbar-item pressable" type="button" role="tab" aria-selected="false">
+      <button id="tabHistoryBtn" class="tabbar-item active pressable" type="button" role="tab" aria-selected="true">
         <span class="tabbar-icon">📞</span>
         <span class="tabbar-label" id="navHistoryLabel">History</span>
       </button>
-      <button id="tabFriendsBtn" class="tabbar-item active pressable" type="button" role="tab" aria-selected="true">
+      <button id="tabFriendsBtn" class="tabbar-item pressable" type="button" role="tab" aria-selected="false">
         <span class="tabbar-icon">👤</span>
         <span class="tabbar-label" id="navFriendsLabel">Friends</span>
       </button>
@@ -272,6 +272,18 @@
           <span id="customRingtoneBtnLabel"></span>
         </label>
         <div id="customRingtoneInfo" class="custom-ring-meta hidden"></div>
+      </div>
+
+      <!-- MYTUNES (CALLER TUNE — SAVED ON DEVICE ONLY) -->
+      <div class="sheet-block">
+        <div class="sheet-block-title" id="myTuneSectionTitle"></div>
+        <p id="myTuneHint" class="mytune-hint"></p>
+        <div id="myTuneStatusCard" class="ios-grouped-list"></div>
+
+        <label class="custom-ring-upload pressable">
+          <input id="myTuneInput" type="file" accept="audio/*" hidden />
+          <span id="myTuneBtnLabel"></span>
+        </label>
       </div>
 
       <!-- ANDROID BACKGROUND PERMISSIONS -->
@@ -344,6 +356,11 @@
           <small id="addToCallLimit" class="panel-sub"></small>
         </div>
         <button id="closeAddToCallBtn" class="ios-circle-btn pressable" type="button">✕</button>
+      </div>
+      <div class="ios-search-wrap sheet-search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="addToCallSearchInput" type="search" autocomplete="off" />
+        <button id="addToCallSearchClear" class="icon-clear hidden" type="button" aria-label="Clear">✕</button>
       </div>
       <div id="addToCallList" class="ios-grouped-list"></div>
     </section>
@@ -481,6 +498,6 @@
     })();
   </script>
   <script src="/vendor/lame.min.js"></script>
-  <script src="/app.js?v=6"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>

@@ -328,19 +328,40 @@ async function run() {
       const meshIce = await wsB.waitFor((m) => m.type === 'conf-ice');
       assert.strictEqual(meshIce.fromUserId, userC.id);
 
-      // User C leaves, A leaves, B leaves
+      // User C leaves, then A leaves (ending room for B)
       wsC.send(JSON.stringify({ type: 'conf-leave' }));
       const peerLeftA = await wsA.waitFor((m) => m.type === 'conf-peer-left' && m.userId === userC.id);
       assert.strictEqual(peerLeftA.userId, userC.id);
       wsA.send(JSON.stringify({ type: 'conf-leave' }));
-      wsB.send(JSON.stringify({ type: 'conf-leave' }));
+      await wsB.waitFor((m) => m.type === 'call-end');
     } finally {
       wsC.close();
     }
 
-    // 13. Verify all 5 ringtones, 9+3+1 custom icons, and lame.min.js are served with 200
+    // 13. Ephemeral MyTune relay while ringing (zero server persistence)
+    wsA.send(JSON.stringify({
+      type: 'call-offer',
+      toUserId: userB.id,
+      callType: 'audio',
+      sdp: { type: 'offer', sdp: 'v=0-mytune-test' }
+    }));
+    await wsB.waitFor((m) => m.type === 'incoming-call');
+    wsB.send(JSON.stringify({
+      type: 'mytune-audio',
+      toUserId: userA.id,
+      mimeType: 'audio/mpeg',
+      dataBase64: 'SUQzAwAAAA=='
+    }));
+    const deliveredTune = await wsA.waitFor((m) => m.type === 'mytune-audio');
+    assert.strictEqual(deliveredTune.fromUserId, userB.id);
+    assert.strictEqual(deliveredTune.dataBase64, 'SUQzAwAAAA==');
+    wsA.send(JSON.stringify({ type: 'call-cancel', toUserId: userB.id }));
+    await wsB.waitFor((m) => m.type === 'call-cancel');
+
+    // 14. Verify all ringtones (5 incoming + ring-ring ringback), custom icons, and lame.min.js are served with 200
     const requiredAssets = [
       '/vendor/lame.min.js',
+      '/ringtones/ring-ring.mp3',
       '/ringtones/japanese%20folk.mp3',
       '/ringtones/moonlight.mp3',
       '/ringtones/sunshine.mp3',
@@ -358,14 +379,15 @@ async function run() {
       '/assets/icons/hold.png',
       '/assets/icons/speaker-on.png',
       '/assets/icons/speaker-off.png',
-      '/assets/icons/add-contact.png'
+      '/assets/icons/add-contact.png',
+      '/assets/icons/edit-nickname.png'
     ];
     for (const asset of requiredAssets) {
       const r = await fetch(`${baseUrl}${asset}`);
       assert.strictEqual(r.status, 200, `Asset ${asset} returned ${r.status}`);
     }
 
-    // 14. Verify APK hosting endpoint returns the built APK
+    // 15. Verify APK hosting endpoint returns the built APK
     const apkMeta = await jsonFetch(baseUrl, '/api/apk-info');
     assert.strictEqual(apkMeta.status, 200);
     assert.strictEqual(apkMeta.data.available, true);
