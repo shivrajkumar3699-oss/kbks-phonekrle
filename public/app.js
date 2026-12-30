@@ -1447,6 +1447,21 @@
     });
   }
 
+  async function checkPendingCallViaHttp() {
+    if (!token || callState || pendingOffer) return;
+    try {
+      const { pending } = await api('/api/pending-call');
+      if (pending && !callState && !pendingOffer) {
+        handleIncomingCall(pending);
+        if (Array.isArray(pending.iceCandidates)) {
+          for (const c of pending.iceCandidates) {
+            await handleRemoteIceCandidate({ candidate: c });
+          }
+        }
+      }
+    } catch {}
+  }
+
   function ensureSocketAliveOnWake() {
     if (!token) return;
     if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
@@ -1458,7 +1473,13 @@
         connectWebSocket();
       }
     }
+    checkPendingCallViaHttp();
   }
+
+  window.__kbksOnAppResume = () => {
+    refreshAndroidPermissionUI();
+    ensureSocketAliveOnWake();
+  };
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') ensureSocketAliveOnWake();
@@ -2259,6 +2280,7 @@
     showAppScreen();
     renderFriendsState();
     connectWebSocket();
+    checkPendingCallViaHttp();
 
     try {
       const { user } = await api('/api/auth/me');

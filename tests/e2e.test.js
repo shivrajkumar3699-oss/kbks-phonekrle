@@ -217,6 +217,11 @@ async function run() {
       candidate: { candidate: 'candidate:2 1 UDP 2122252543 1.2.3.4 50001 typ host' }
     }));
 
+    // Verify HTTP /api/pending-call also returns the active ringing call
+    const httpPending = await jsonFetch(baseUrl, '/api/pending-call', { token: tokenB });
+    assert.strictEqual(httpPending.status, 200);
+    assert.strictEqual(httpPending.data.pending.fromUsername, 'Shivraj_01');
+
     wsB = await connectWs(wsUrl, tokenB);
     await wsB.waitFor((m) => m.type === 'connected');
     const deliveredLater = await wsB.waitFor((m) => m.type === 'incoming-call');

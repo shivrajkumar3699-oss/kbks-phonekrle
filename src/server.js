@@ -355,6 +355,24 @@ async function createAppServer(options = {}) {
     }
   });
 
+  app.get('/api/pending-call', requireAuth, (req, res) => {
+    const pendingForMe = pendingCalls.get(req.user.id);
+    if (!pendingForMe || pendingForMe.expiresAt <= Date.now()) {
+      return res.json({ pending: null });
+    }
+    return res.json({
+      pending: {
+        type: 'incoming-call',
+        fromUserId: pendingForMe.fromUserId,
+        fromUsername: pendingForMe.fromUsername,
+        callType: pendingForMe.callType,
+        sdp: pendingForMe.sdp,
+        remainingMs: Math.max(1000, pendingForMe.expiresAt - Date.now()),
+        iceCandidates: pendingForMe.iceCandidates
+      }
+    });
+  });
+
   // Fallback for SPA/PWA routes
   app.get('*', (req, res) => {
     res.sendFile(path.join(publicDir, 'index.html'));
