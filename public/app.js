@@ -3,6 +3,7 @@
   const USER_KEY = 'kbks_phonekrle_user';
   const FRIENDS_CACHE_KEY = 'kbks_pk_friends_cache';
   const NICKNAMES_KEY = 'kbks_pk_nicknames_v1';
+  const HISTORY_KEY = 'kbks_pk_history_v1';
   const LANG_KEY = 'kbks_pk_lang';
   const THEME_KEY = 'kbks_pk_theme';
   const RINGTONE_KEY = 'kbks_pk_ringtone';
@@ -35,9 +36,20 @@
       light: 'Light',
       auto: 'System',
       language: 'Language',
-      searchTitle: 'Find Friends',
-      searchSub: 'Search by username',
-      searchPlaceholder: 'Search username...',
+      navHistory: 'History',
+      navFriends: 'Friends',
+      historyTitle: 'History',
+      histAll: 'All',
+      histMissed: 'Missed',
+      histClear: 'Clear',
+      histEmpty: 'No call history yet.',
+      histSearchPlaceholder: 'Search call history...',
+      histOutgoing: 'Outgoing',
+      histIncoming: 'Incoming',
+      histMissedLabel: 'Missed',
+      histGroup: 'Group Call',
+      searchTitle: 'Friends',
+      searchPlaceholder: 'Search friends or find username...',
       incomingTitle: 'Friend Requests',
       friendsTitle: 'Friends',
       outgoingTitle: 'Sent Requests',
@@ -47,6 +59,8 @@
       online: 'Online',
       offline: 'Offline',
       onCall: 'On a call',
+      voiceCallBtn: 'Voice Call',
+      videoCallBtn: 'Video Call',
       addFriend: 'Add Friend',
       accept: 'Accept',
       decline: 'Decline',
@@ -60,6 +74,8 @@
       connected: 'Connected',
       incomingVideo: 'Incoming Video Call',
       incomingVoice: 'Incoming Voice Call',
+      incomingGroupVideo: 'Incoming Group Video Call',
+      incomingGroupVoice: 'Incoming Group Voice Call',
       micOn: 'Mic On',
       muted: 'Muted',
       camOn: 'Cam On',
@@ -69,7 +85,14 @@
       speakerOff: 'Earpiece',
       hold: 'Hold',
       onHold: 'On Hold',
+      addCall: 'Add',
       peerHoldMsg: 'YOUR FRIEND HAS PUT YOUR CALL ON HOLD',
+      addToCallTitle: 'Add People to Call',
+      addToCallLimitText: (cur, max) => `${cur} / ${max} participants in call`,
+      noOnlineInvite: 'No online friends available to invite right now.',
+      inviteBtn: 'Invite',
+      inviteSent: (u) => `Invited ${u} to the call!`,
+      confLimitToast: (max) => `Maximum ${max} participants allowed in this call.`,
       record: 'Record',
       recording: 'Stop Rec',
       end: 'End',
@@ -138,9 +161,20 @@
       light: 'लाइट',
       auto: 'सिस्टम',
       language: 'भाषा',
-      searchTitle: 'दोस्त खोजें',
-      searchSub: 'यूज़रनेम से खोजें',
-      searchPlaceholder: 'यूज़रनेम खोजें...',
+      navHistory: 'हिस्ट्री',
+      navFriends: 'दोस्त',
+      historyTitle: 'History',
+      histAll: 'सभी',
+      histMissed: 'मिस्ड',
+      histClear: 'साफ़ करें',
+      histEmpty: 'अभी कोई कॉल हिस्ट्री नहीं है।',
+      histSearchPlaceholder: 'कॉल हिस्ट्री खोजें...',
+      histOutgoing: 'आउटगोइंग',
+      histIncoming: 'इनकमिंग',
+      histMissedLabel: 'मिस्ड कॉल',
+      histGroup: 'ग्रुप कॉल',
+      searchTitle: 'दोस्त',
+      searchPlaceholder: 'दोस्त या नया यूज़रनेम खोजें...',
       incomingTitle: 'फ्रेंड रिक्वेस्ट',
       friendsTitle: 'आपके दोस्त',
       outgoingTitle: 'भेजी गई रिक्वेस्ट',
@@ -150,6 +184,8 @@
       online: 'ऑनलाइन',
       offline: 'ऑफ़लाइन',
       onCall: 'कॉल पर हैं',
+      voiceCallBtn: 'वॉइस कॉल',
+      videoCallBtn: 'वीडियो कॉल',
       addFriend: 'दोस्त जोड़ें',
       accept: 'स्वीकार करें',
       decline: 'मना करें',
@@ -163,6 +199,8 @@
       connected: 'कनेक्ट हो गया',
       incomingVideo: 'वीडियो कॉल आ रही है',
       incomingVoice: 'वॉइस कॉल आ रही है',
+      incomingGroupVideo: 'ग्रुप वीडियो कॉल आ रही है',
+      incomingGroupVoice: 'ग्रुप वॉइस कॉल आ रही है',
       micOn: 'माइक चालू',
       muted: 'म्यूट',
       camOn: 'कैमरा चालू',
@@ -172,7 +210,14 @@
       speakerOff: 'ईयरपीस',
       hold: 'होल्ड',
       onHold: 'होल्ड पर',
+      addCall: 'जोड़ें',
       peerHoldMsg: 'आपके दोस्त ने आपकी कॉल को होल्ड पर रखा है',
+      addToCallTitle: 'कॉल में और लोगों को जोड़ें',
+      addToCallLimitText: (cur, max) => `कॉल में ${cur} / ${max} लोग`,
+      noOnlineInvite: 'अभी कोई और ऑनलाइन दोस्त उपलब्ध नहीं है।',
+      inviteBtn: 'बुलाएं',
+      inviteSent: (u) => `${u} को कॉल पर बुलाया गया!`,
+      confLimitToast: (max) => `इस कॉल में अधिकतम ${max} लोग जुड़ सकते हैं।`,
       record: 'रिकॉर्ड',
       recording: 'रोकें',
       end: 'काटें',
@@ -241,9 +286,20 @@
       light: 'Light',
       auto: 'System',
       language: 'Language',
-      searchTitle: 'Dost Search Karein',
-      searchSub: 'Username daalkar request bhejein',
-      searchPlaceholder: 'Username search karein...',
+      navHistory: 'History',
+      navFriends: 'Friends',
+      historyTitle: 'History',
+      histAll: 'All',
+      histMissed: 'Missed',
+      histClear: 'Clear',
+      histEmpty: 'Abhi koi call history nahi hai.',
+      histSearchPlaceholder: 'Call history search karein...',
+      histOutgoing: 'Outgoing',
+      histIncoming: 'Incoming',
+      histMissedLabel: 'Missed',
+      histGroup: 'Group Call',
+      searchTitle: 'Friends',
+      searchPlaceholder: 'Dost search karein ya username likhein...',
       incomingTitle: 'Friend Requests',
       friendsTitle: 'Friends',
       outgoingTitle: 'Bheji Hui Requests',
@@ -253,6 +309,8 @@
       online: 'Online',
       offline: 'Offline',
       onCall: 'On a call',
+      voiceCallBtn: 'Voice Call',
+      videoCallBtn: 'Video Call',
       addFriend: 'Add Friend',
       accept: 'Accept',
       decline: 'Decline',
@@ -266,6 +324,8 @@
       connected: 'Connected',
       incomingVideo: 'Incoming Video Call',
       incomingVoice: 'Incoming Voice Call',
+      incomingGroupVideo: 'Incoming Group Video Call',
+      incomingGroupVoice: 'Incoming Group Voice Call',
       micOn: 'Mic On',
       muted: 'Muted',
       camOn: 'Cam On',
@@ -275,7 +335,14 @@
       speakerOff: 'Earpiece',
       hold: 'Hold',
       onHold: 'Hold Par',
+      addCall: 'Add',
       peerHoldMsg: 'AAPKE DOST NE CALL KO HOLD PAR RAKHA HAI',
+      addToCallTitle: 'Call Mein Aur Log Jodein',
+      addToCallLimitText: (cur, max) => `Call mein ${cur} / ${max} users`,
+      noOnlineInvite: 'Abhi koi aur online friend available nahi hai.',
+      inviteBtn: 'Invite',
+      inviteSent: (u) => `${u} ko call par bulaya gaya!`,
+      confLimitToast: (max) => `Maximum ${max} users hi is call mein jud sakte hain.`,
       record: 'Record',
       recording: 'Stop Rec',
       end: 'End',
@@ -343,8 +410,15 @@
     authPassword: document.getElementById('authPassword'),
     authError: document.getElementById('authError'),
     authSubmitBtn: document.getElementById('authSubmitBtn'),
+    authApkDownload: document.getElementById('authApkDownload'),
+    authApkTitle: document.getElementById('authApkTitle'),
+    authApkMeta: document.getElementById('authApkMeta'),
+    homeApkDownload: document.getElementById('homeApkDownload'),
+    homeApkTitle: document.getElementById('homeApkTitle'),
+    homeApkMeta: document.getElementById('homeApkMeta'),
     meAvatar: document.getElementById('meAvatar'),
     meUsername: document.getElementById('meUsername'),
+    settingsAccountName: document.getElementById('settingsAccountName'),
     wsStatus: document.getElementById('wsStatus'),
     installBtn: document.getElementById('installBtn'),
     openSettingsBtn: document.getElementById('openSettingsBtn'),
@@ -357,8 +431,19 @@
     callNoticeBanner: document.getElementById('callNoticeBanner'),
     callNoticeText: document.getElementById('callNoticeText'),
     dismissNoticeBtn: document.getElementById('dismissNoticeBtn'),
-    searchTitle: document.getElementById('searchTitle'),
-    searchSub: document.getElementById('searchSub'),
+    historyTabPanel: document.getElementById('historyTabPanel'),
+    friendsTabPanel: document.getElementById('friendsTabPanel'),
+    tabHistoryBtn: document.getElementById('tabHistoryBtn'),
+    tabFriendsBtn: document.getElementById('tabFriendsBtn'),
+    navHistoryLabel: document.getElementById('navHistoryLabel'),
+    navFriendsLabel: document.getElementById('navFriendsLabel'),
+    historyLargeTitle: document.getElementById('historyLargeTitle'),
+    friendsLargeTitle: document.getElementById('friendsLargeTitle'),
+    histFilterAll: document.getElementById('histFilterAll'),
+    histFilterMissed: document.getElementById('histFilterMissed'),
+    clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+    historySearchInput: document.getElementById('historySearchInput'),
+    historyList: document.getElementById('historyList'),
     searchInput: document.getElementById('searchInput'),
     searchClearBtn: document.getElementById('searchClearBtn'),
     searchResults: document.getElementById('searchResults'),
@@ -389,6 +474,8 @@
     settingsPermBlock: document.getElementById('settingsPermBlock'),
     settingsPermTitle: document.getElementById('settingsPermTitle'),
     settingsBgPermBtn: document.getElementById('settingsBgPermBtn'),
+    settingsApkBlock: document.getElementById('settingsApkBlock'),
+    settingsApkLabel: document.getElementById('settingsApkLabel'),
     aboutSectionTitle: document.getElementById('aboutSectionTitle'),
     aboutCreatedLabel: document.getElementById('aboutCreatedLabel'),
     aboutPublishedLabel: document.getElementById('aboutPublishedLabel'),
@@ -402,6 +489,11 @@
     nicknameInput: document.getElementById('nicknameInput'),
     clearNicknameBtn: document.getElementById('clearNicknameBtn'),
     saveNicknameBtn: document.getElementById('saveNicknameBtn'),
+    addToCallModal: document.getElementById('addToCallModal'),
+    addToCallTitle: document.getElementById('addToCallTitle'),
+    addToCallLimit: document.getElementById('addToCallLimit'),
+    closeAddToCallBtn: document.getElementById('closeAddToCallBtn'),
+    addToCallList: document.getElementById('addToCallList'),
     incomingCallOverlay: document.getElementById('incomingCallOverlay'),
     incomingAvatar: document.getElementById('incomingAvatar'),
     incomingCallLabel: document.getElementById('incomingCallLabel'),
@@ -413,14 +505,15 @@
     acceptCallBtn: document.getElementById('acceptCallBtn'),
     declineCallBtn: document.getElementById('declineCallBtn'),
     activeCallOverlay: document.getElementById('activeCallOverlay'),
-    remoteVideo: document.getElementById('remoteVideo'),
-    remoteFreezeCanvas: document.getElementById('remoteFreezeCanvas'),
+    remoteVideoGrid: document.getElementById('remoteVideoGrid'),
+    voiceStage: document.getElementById('voiceStage'),
+    audioParticipantsGrid: document.getElementById('audioParticipantsGrid'),
+    audioStreamPool: document.getElementById('audioStreamPool'),
     localVideoWrap: document.getElementById('localVideoWrap'),
     localVideo: document.getElementById('localVideo'),
     localFreezeCanvas: document.getElementById('localFreezeCanvas'),
     peerHoldBanner: document.getElementById('peerHoldBanner'),
     peerHoldText: document.getElementById('peerHoldText'),
-    voiceStage: document.getElementById('voiceStage'),
     activePeerAvatar: document.getElementById('activePeerAvatar'),
     activePeerName: document.getElementById('activePeerName'),
     activeCallState: document.getElementById('activeCallState'),
@@ -428,8 +521,10 @@
     hudPeerName: document.getElementById('hudPeerName'),
     hudStatus: document.getElementById('hudStatus'),
     hudTimer: document.getElementById('hudTimer'),
+    confCountBadge: document.getElementById('confCountBadge'),
     recBadge: document.getElementById('recBadge'),
     recTimer: document.getElementById('recTimer'),
+    callDock: document.getElementById('callDock'),
     toggleMicBtn: document.getElementById('toggleMicBtn'),
     micCtrlIcon: document.getElementById('micCtrlIcon'),
     lblMicCtrl: document.getElementById('lblMicCtrl'),
@@ -438,13 +533,13 @@
     lblCamCtrl: document.getElementById('lblCamCtrl'),
     flipCamBtn: document.getElementById('flipCamBtn'),
     lblFlipCtrl: document.getElementById('lblFlipCtrl'),
-    callDock: document.getElementById('callDock'),
     toggleSpeakerBtn: document.getElementById('toggleSpeakerBtn'),
     speakerCtrlIcon: document.getElementById('speakerCtrlIcon'),
     lblSpeakerCtrl: document.getElementById('lblSpeakerCtrl'),
     toggleHoldBtn: document.getElementById('toggleHoldBtn'),
-    holdCtrlIcon: document.getElementById('holdCtrlIcon'),
     lblHoldCtrl: document.getElementById('lblHoldCtrl'),
+    addToCallBtn: document.getElementById('addToCallBtn'),
+    lblAddCallCtrl: document.getElementById('lblAddCallCtrl'),
     recordCallBtn: document.getElementById('recordCallBtn'),
     recordCtrlIcon: document.getElementById('recordCtrlIcon'),
     lblRecordCtrl: document.getElementById('lblRecordCtrl'),
@@ -474,6 +569,16 @@
   }
   let editingNicknameFriend = null;
 
+  let callHistory = [];
+  try {
+    callHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') || [];
+  } catch {
+    callHistory = [];
+  }
+  let activeBottomTab = 'friends';
+  let historyFilter = 'all';
+  let expandedFriendId = null;
+
   let friendsState = { friends: [], incoming: [], outgoing: [] };
   try {
     const cachedFriends = localStorage.getItem(FRIENDS_CACHE_KEY);
@@ -485,21 +590,18 @@
   let wsConnState = 'connecting';
   let searchDebounce = null;
   let deferredInstallPrompt = null;
+  let sharedIceServers = null;
 
-  // Call state
-  let pc = null;
+  // Multi-peer Call State
   let localStream = null;
-  let remoteStream = null;
-  let callState = null;
+  let callState = null; // { callType, direction, roomId, isConference, primaryPeerId, primaryPeerUsername, peers: Map<id, PeerEntry> }
   let pendingOffer = null;
   let autoAcceptFromUserId = null;
   let autoAcceptExpireTimer = null;
-  let pendingIceCandidates = [];
   let micEnabled = true;
   let camEnabled = true;
   let speakerEnabled = false;
   let isOnHold = false;
-  let peerOnHold = false;
   let facingMode = 'user';
   let callTimerInterval = null;
   let callStartedAt = 0;
@@ -590,7 +692,134 @@
     return data;
   }
 
-  // --- Android Native Permission Banner Sync ---
+  // --- Website APK Download Detection (Browser only) ---
+  async function loadApkDownloadCard() {
+    if (window.KBKSAndroid) return;
+    try {
+      const info = await api('/api/apk-info');
+      if (info && info.available) {
+        const mb = (info.sizeBytes / (1024 * 1024)).toFixed(1);
+        els.authApkMeta.textContent = `${info.version} • ${mb} MB • Android APK`;
+        els.homeApkMeta.textContent = `Latest ${info.version} • ${mb} MB • Tap to Install`;
+        els.settingsApkLabel.textContent = `⬇ Download KBKS-PK.apk (${info.version} • ${mb} MB)`;
+        els.authApkDownload.classList.remove('hidden');
+        els.homeApkDownload.classList.remove('hidden');
+        els.settingsApkBlock.classList.remove('hidden');
+      }
+    } catch {}
+  }
+
+  // --- Bottom Tabs (History Left, Friends Right) ---
+  function switchBottomTab(tab) {
+    activeBottomTab = tab === 'history' ? 'history' : 'friends';
+    const isHist = activeBottomTab === 'history';
+    els.historyTabPanel.classList.toggle('hidden', !isHist);
+    els.friendsTabPanel.classList.toggle('hidden', isHist);
+    els.tabHistoryBtn.classList.toggle('active', isHist);
+    els.tabFriendsBtn.classList.toggle('active', !isHist);
+    els.tabHistoryBtn.setAttribute('aria-selected', String(isHist));
+    els.tabFriendsBtn.setAttribute('aria-selected', String(!isHist));
+    if (isHist) renderCallHistory();
+  }
+
+  els.tabHistoryBtn.addEventListener('click', () => switchBottomTab('history'));
+  els.tabFriendsBtn.addEventListener('click', () => switchBottomTab('friends'));
+
+  // --- Call History Management (Local Device Storage) ---
+  function addCallHistoryEntry(entry) {
+    callHistory.unshift({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      peerId: entry.peerId,
+      peerUsername: entry.peerUsername,
+      callType: entry.callType || 'audio',
+      direction: entry.direction || 'outgoing', // 'outgoing' | 'incoming' | 'missed'
+      isConference: Boolean(entry.isConference),
+      participantCount: entry.participantCount || 2,
+      timestamp: Date.now(),
+      durationSec: entry.durationSec || 0
+    });
+    if (callHistory.length > 100) callHistory.length = 100;
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(callHistory));
+    if (activeBottomTab === 'history') renderCallHistory();
+  }
+
+  function formatHistoryTime(ts) {
+    const d = new Date(ts);
+    const today = new Date();
+    const isToday = d.toDateString() === today.toDateString();
+    if (isToday) {
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function renderCallHistory() {
+    const q = els.historySearchInput.value.trim().toLowerCase();
+    const filtered = callHistory.filter((item) => {
+      if (historyFilter === 'missed' && item.direction !== 'missed') return false;
+      if (!q) return true;
+      const disp = getDisplayName(item.peerId, item.peerUsername).toLowerCase();
+      return disp.includes(q) || item.peerUsername.toLowerCase().includes(q);
+    });
+
+    if (filtered.length === 0) {
+      els.historyList.innerHTML = `<div class="empty-state">${escapeHtml(t('histEmpty'))}</div>`;
+      return;
+    }
+
+    els.historyList.innerHTML = filtered
+      .map((item) => {
+        const display = getDisplayName(item.peerId, item.peerUsername);
+        const dirIcon =
+          item.direction === 'missed' ? '↙' : item.direction === 'incoming' ? '↙' : '↗';
+        const dirText =
+          item.direction === 'missed'
+            ? t('histMissedLabel')
+            : item.direction === 'incoming'
+            ? t('histIncoming')
+            : t('histOutgoing');
+        const groupText = item.isConference ? ` • ${t('histGroup')} (${item.participantCount})` : '';
+        const durText = item.durationSec > 0 ? ` • ${formatDuration(item.durationSec)}` : '';
+        return `
+          <div class="user-row">
+            <div class="user-left">
+              <div class="avatar">${escapeHtml(getAvatarInitial(display))}</div>
+              <div class="user-meta">
+                <div class="user-title ${item.direction === 'missed' ? 'hist-missed' : ''}">${escapeHtml(display)}</div>
+                <div class="hist-meta-line">
+                  <span>${dirIcon} ${item.callType === 'video' ? '📹' : '📞'} ${escapeHtml(dirText)}${escapeHtml(groupText)}${escapeHtml(durText)}</span>
+                  <span>• ${escapeHtml(formatHistoryTime(item.timestamp))}</span>
+                </div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="ios-circle-btn pressable" data-call-id="${item.peerId}" data-call-name="${escapeHtml(item.peerUsername)}" data-call-type="${item.callType}" title="Call Back">
+                <img class="theme-icon" style="width:18px;height:18px;" src="/assets/icons/${item.callType === 'video' ? 'video-call.png' : 'mic-on.png'}" alt="Call" />
+              </button>
+            </div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  document.getElementById('historyFilterSwitch').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-hist-filter]');
+    if (!btn) return;
+    historyFilter = btn.dataset.histFilter;
+    document.querySelectorAll('[data-hist-filter]').forEach((b) =>
+      b.classList.toggle('active', b.dataset.histFilter === historyFilter)
+    );
+    renderCallHistory();
+  });
+
+  els.historySearchInput.addEventListener('input', renderCallHistory);
+  els.clearHistoryBtn.addEventListener('click', () => {
+    callHistory = [];
+    localStorage.setItem(HISTORY_KEY, '[]');
+    renderCallHistory();
+  });
+
+  // --- Android Permission UI ---
   function refreshAndroidPermissionUI() {
     if (!window.KBKSAndroid) return;
     els.settingsPermBlock.classList.remove('hidden');
@@ -601,17 +830,11 @@
       els.bgPermBanner.classList.add('hidden');
     }
   }
-
   window.__kbksRefreshPermissions = refreshAndroidPermissionUI;
+  els.grantBgPermBtn.addEventListener('click', () => window.KBKSAndroid?.requestBackgroundPermissions?.());
+  els.settingsBgPermBtn.addEventListener('click', () => window.KBKSAndroid?.requestBackgroundPermissions?.());
 
-  els.grantBgPermBtn.addEventListener('click', () => {
-    window.KBKSAndroid?.requestBackgroundPermissions?.();
-  });
-  els.settingsBgPermBtn.addEventListener('click', () => {
-    window.KBKSAndroid?.requestBackgroundPermissions?.();
-  });
-
-  // --- Theme Management ---
+  // --- Theme & Language ---
   const sysDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function applyTheme(pref) {
@@ -653,10 +876,9 @@
       applyLanguage(langBtn.dataset.lang);
       return;
     }
-    if (e.target.closest('.springy')) triggerHaptic(8);
+    if (e.target.closest('.pressable')) triggerHaptic(8);
   });
 
-  // --- 3-Language UI Sync ---
   function applyLanguage(lang) {
     currentLang = I18N[lang] ? lang : 'hinglish';
     localStorage.setItem(LANG_KEY, currentLang);
@@ -675,14 +897,21 @@
     els.authPassword.placeholder = t('passwordPlaceholder');
     els.authSubmitBtn.textContent = authMode === 'login' ? t('loginBtn') : t('signupBtn');
 
+    els.navHistoryLabel.textContent = t('navHistory');
+    els.navFriendsLabel.textContent = t('navFriends');
+    els.historyLargeTitle.textContent = t('historyTitle');
+    els.friendsLargeTitle.textContent = t('friendsTitle');
+    els.histFilterAll.textContent = t('histAll');
+    els.histFilterMissed.textContent = t('histMissed');
+    els.clearHistoryBtn.textContent = t('histClear');
+    els.historySearchInput.placeholder = t('histSearchPlaceholder');
+
     els.bentoAccountLabel.textContent = t('account');
     els.logoutBtn.textContent = t('logout');
     els.permTitle.textContent = t('permTitle');
     els.permDesc.textContent = t('permDesc');
     els.grantBgPermBtn.textContent = t('permBtn');
 
-    els.searchTitle.textContent = t('searchTitle');
-    els.searchSub.textContent = t('searchSub');
     els.searchInput.placeholder = t('searchPlaceholder');
     els.incomingTitle.textContent = t('incomingTitle');
     els.friendsTitle.textContent = t('friendsTitle');
@@ -711,15 +940,18 @@
     els.clearNicknameBtn.textContent = t('clearNickname');
     els.saveNicknameBtn.textContent = t('saveNickname');
 
+    els.addToCallTitle.textContent = t('addToCallTitle');
     els.lblDecline.textContent = t('decline');
     els.lblAccept.textContent = t('accept');
     els.lblFlipCtrl.textContent = t('flip');
+    els.lblAddCallCtrl.textContent = t('addCall');
     els.lblEndCtrl.textContent = t('end');
     els.peerHoldText.textContent = t('peerHoldMsg');
 
     setWsStatus(wsConnState);
     updateControlButtons();
     renderFriendsState();
+    renderCallHistory();
     renderRingtoneList();
     if (els.searchInput.value.trim()) runSearch();
   }
@@ -755,9 +987,7 @@
     if (!window.KBKSAndroid?.setRingtoneConfig) return;
     try {
       let b64 = '';
-      if (selectedRingtoneId === 'custom' && customBlob) {
-        b64 = await blobToBase64(customBlob);
-      }
+      if (selectedRingtoneId === 'custom' && customBlob) b64 = await blobToBase64(customBlob);
       window.KBKSAndroid.setRingtoneConfig(selectedRingtoneId, b64);
     } catch {}
   }
@@ -804,9 +1034,7 @@
 
   function renderRingtoneList() {
     const items = [...FIXED_RINGTONES];
-    if (customRingtoneMeta) {
-      items.push({ id: 'custom', name: customRingtoneMeta.name, url: customRingtoneMeta.blobUrl });
-    }
+    if (customRingtoneMeta) items.push({ id: 'custom', name: customRingtoneMeta.name, url: customRingtoneMeta.blobUrl });
     els.ringtoneList.innerHTML = items
       .map((r) => {
         const isSel = getActiveRingtone().id === r.id;
@@ -817,7 +1045,7 @@
               <span>${isSel ? '🔘' : '⚪'}</span>
               <span>${escapeHtml(r.name)}</span>
             </button>
-            <button type="button" class="ring-preview-btn springy" data-preview-ring="${escapeHtml(r.id)}">
+            <button type="button" class="ring-preview-btn pressable" data-preview-ring="${escapeHtml(r.id)}">
               ${isPlaying ? t('stop') : t('preview')}
             </button>
           </div>`;
@@ -890,6 +1118,7 @@
     els.nicknameModal.classList.add('hidden');
     editingNicknameFriend = null;
     renderFriendsState();
+    renderCallHistory();
     showToast(t('nicknameReset'));
   });
   els.nicknameForm.addEventListener('submit', (e) => {
@@ -902,6 +1131,7 @@
     els.nicknameModal.classList.add('hidden');
     editingNicknameFriend = null;
     renderFriendsState();
+    renderCallHistory();
     showToast(val ? t('nicknameSaved') : t('nicknameReset'));
   });
 
@@ -967,9 +1197,7 @@
   }
 
   // --- PWA Install ---
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
@@ -1008,6 +1236,7 @@
     els.appView.classList.remove('hidden');
     if (currentUser) {
       els.meUsername.textContent = `@${currentUser.username}`;
+      els.settingsAccountName.textContent = `@${currentUser.username}`;
       els.meAvatar.textContent = getAvatarInitial(currentUser.username);
       try {
         window.KBKSAndroid?.onLoggedIn?.(currentUser.username, token);
@@ -1068,11 +1297,12 @@
   });
 
   els.logoutBtn.addEventListener('click', () => {
+    els.settingsModal.classList.add('hidden');
     clearSession();
     showToast(t('loggedOut'));
   });
 
-  // --- Friends & Search ---
+  // --- Friends & Smooth Accordion Contact Cards (#3) ---
   async function loadFriends() {
     if (!token) return;
     try {
@@ -1081,6 +1311,27 @@
       renderFriendsState();
     } catch (err) {
       if (err.status === 401) clearSession();
+    }
+  }
+
+  function toggleExpandedFriend(friendId) {
+    const prevId = expandedFriendId;
+    const nextId = prevId === friendId ? null : friendId;
+    expandedFriendId = nextId;
+
+    if (prevId !== null) {
+      const prevEl = els.friendsList.querySelector(`[data-friend-card="${prevId}"]`);
+      if (prevEl) {
+        prevEl.classList.remove('expanded');
+        prevEl.querySelector('.friend-main-row')?.setAttribute('aria-expanded', 'false');
+      }
+    }
+    if (nextId !== null) {
+      const nextEl = els.friendsList.querySelector(`[data-friend-card="${nextId}"]`);
+      if (nextEl) {
+        nextEl.classList.add('expanded');
+        nextEl.querySelector('.friend-main-row')?.setAttribute('aria-expanded', 'true');
+      }
     }
   }
 
@@ -1101,8 +1352,8 @@
             </div>
           </div>
           <div class="row-actions">
-            <button class="btn-sm accept springy" data-respond="${req.requestId}" data-action="accept">${escapeHtml(t('accept'))}</button>
-            <button class="btn-sm reject springy" data-respond="${req.requestId}" data-action="reject">${escapeHtml(t('decline'))}</button>
+            <button class="btn-sm accept pressable" data-respond="${req.requestId}" data-action="accept">${escapeHtml(t('accept'))}</button>
+            <button class="btn-sm reject pressable" data-respond="${req.requestId}" data-action="reject">${escapeHtml(t('decline'))}</button>
           </div>
         </div>`
       )
@@ -1115,33 +1366,44 @@
       els.friendsList.innerHTML = friends
         .map((f) => {
           const hasNick = Boolean(nicknamesMap[String(f.id)]?.trim());
-          const display = getDisplayName(f.id, f.username);
+          const display = hasNick ? nicknamesMap[String(f.id)].trim() : f.username;
           const stateClass = f.busy ? 'busy' : f.online ? 'online' : '';
           const stateLabel = f.busy ? t('onCall') : f.online ? t('online') : t('offline');
+          const isExp = expandedFriendId === f.id;
           return `
-            <div class="user-row">
-              <div class="user-left">
-                <div class="avatar">
-                  ${escapeHtml(getAvatarInitial(display))}
-                  <span class="avatar-dot ${stateClass}"></span>
-                </div>
-                <div class="user-meta">
-                  <div class="user-title-row">
-                    <span class="user-title">${escapeHtml(display)}</span>
-                    <button class="edit-nick-btn springy" type="button" data-edit-nick-id="${f.id}" data-edit-nick-user="${escapeHtml(f.username)}" title="Rename">✏️</button>
+            <div class="friend-card ${isExp ? 'expanded' : ''}" data-friend-card="${f.id}">
+              <div class="friend-main-row" data-toggle-friend="${f.id}" role="button" tabindex="0" aria-expanded="${isExp}">
+                <div class="user-left">
+                  <div class="avatar">
+                    ${escapeHtml(getAvatarInitial(display))}
+                    <span class="avatar-dot ${stateClass}"></span>
                   </div>
-                  ${hasNick ? `<div class="user-sub-handle">@${escapeHtml(f.username)}</div>` : ''}
-                  <div class="user-state ${stateClass}">${escapeHtml(stateLabel)}</div>
+                  <div class="user-meta">
+                    <div class="user-title-row">
+                      <span class="user-title">${escapeHtml(display)}</span>
+                      <button class="edit-nick-btn pressable" type="button" data-edit-nick-id="${f.id}" data-edit-nick-user="${escapeHtml(f.username)}" title="Rename">✏️</button>
+                    </div>
+                    <div class="user-sub-handle">@${escapeHtml(f.username)} • <span class="user-state ${stateClass}">${escapeHtml(stateLabel)}</span></div>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button class="call-btn remove pressable" data-unfriend-id="${f.id}" data-unfriend-name="${escapeHtml(display)}" title="Remove">✕</button>
+                  <span class="chevron-icon" aria-hidden="true">›</span>
                 </div>
               </div>
-              <div class="row-actions">
-                <button class="call-btn springy" data-call-id="${f.id}" data-call-name="${escapeHtml(f.username)}" data-call-type="audio" title="Voice Call">
-                  <img class="theme-icon" src="/assets/icons/mic-on.png" alt="Voice" />
-                </button>
-                <button class="call-btn springy" data-call-id="${f.id}" data-call-name="${escapeHtml(f.username)}" data-call-type="video" title="Video Call">
-                  <img class="theme-icon" src="/assets/icons/video-call.png" alt="Video" />
-                </button>
-                <button class="call-btn remove springy" data-unfriend-id="${f.id}" data-unfriend-name="${escapeHtml(display)}" title="Remove">✕</button>
+              <div class="friend-expand-wrap">
+                <div class="friend-expand-inner">
+                  <div class="friend-call-actions">
+                    <button class="big-call-action voice pressable" type="button" data-call-id="${f.id}" data-call-name="${escapeHtml(f.username)}" data-call-type="audio">
+                      <img class="theme-icon" src="/assets/icons/mic-on.png" alt="Voice" />
+                      <span>${escapeHtml(t('voiceCallBtn'))}</span>
+                    </button>
+                    <button class="big-call-action video pressable" type="button" data-call-id="${f.id}" data-call-name="${escapeHtml(f.username)}" data-call-type="video">
+                      <img class="theme-icon" src="/assets/icons/video-call.png" alt="Video" />
+                      <span>${escapeHtml(t('videoCallBtn'))}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>`;
         })
@@ -1185,10 +1447,10 @@
       els.searchResults.innerHTML = users
         .map((u) => {
           const display = getDisplayName(u.id, u.username);
-          let actionHtml = `<button class="btn-sm add springy" data-add-id="${u.id}" data-add-name="${escapeHtml(u.username)}">${escapeHtml(t('addFriend'))}</button>`;
+          let actionHtml = `<button class="btn-sm add pressable" data-add-id="${u.id}" data-add-name="${escapeHtml(u.username)}">${escapeHtml(t('addFriend'))}</button>`;
           if (u.relation === 'friends') actionHtml = `<span class="btn-sm muted">${escapeHtml(t('friendsTick'))}</span>`;
           else if (u.relation === 'outgoing') actionHtml = `<span class="btn-sm muted">${escapeHtml(t('sent'))}</span>`;
-          else if (u.relation === 'incoming') actionHtml = `<button class="btn-sm accept springy" data-add-id="${u.id}" data-add-name="${escapeHtml(u.username)}">${escapeHtml(t('accept'))}</button>`;
+          else if (u.relation === 'incoming') actionHtml = `<button class="btn-sm accept pressable" data-add-id="${u.id}" data-add-name="${escapeHtml(u.username)}">${escapeHtml(t('accept'))}</button>`;
 
           return `
             <div class="user-row">
@@ -1196,7 +1458,7 @@
                 <div class="avatar">${escapeHtml(getAvatarInitial(display))}</div>
                 <div class="user-meta">
                   <div class="user-title">${escapeHtml(display)}</div>
-                  <div class="user-state ${u.online ? 'online' : ''}">${escapeHtml(u.online ? t('online') : t('offline'))}</div>
+                  <div class="user-sub-handle">@${escapeHtml(u.username)} • <span class="user-state ${u.online ? 'online' : ''}">${escapeHtml(u.online ? t('online') : t('offline'))}</span></div>
                 </div>
               </div>
               <div class="row-actions">${actionHtml}</div>
@@ -1220,16 +1482,70 @@
   });
   els.refreshBtn.addEventListener('click', () => loadFriends());
 
-  // Delegated clicks
+  // Delegated Clicks
   document.addEventListener('click', async (e) => {
     const editNick = e.target.closest('[data-edit-nick-id]');
     if (editNick) {
+      e.stopPropagation();
       const id = Number(editNick.dataset.editNickId);
       const username = editNick.dataset.editNickUser;
       editingNicknameFriend = { id, username };
       els.nicknameInput.value = nicknamesMap[String(id)] || '';
       els.nicknameModal.classList.remove('hidden');
       setTimeout(() => els.nicknameInput.focus(), 120);
+      return;
+    }
+
+    const unfriendBtn = e.target.closest('[data-unfriend-id]');
+    if (unfriendBtn) {
+      e.stopPropagation();
+      const friendId = Number(unfriendBtn.dataset.unfriendId);
+      const name = unfriendBtn.dataset.unfriendName;
+      if (!window.confirm(t('confirmUnfriend', name))) return;
+      try {
+        await api(`/api/friends/${friendId}`, { method: 'DELETE' });
+        delete nicknamesMap[String(friendId)];
+        saveNicknames();
+        if (expandedFriendId === friendId) expandedFriendId = null;
+        showToast(t('friendRemoved', name));
+        await loadFriends();
+      } catch (err) {
+        showToast(err.message);
+      }
+      return;
+    }
+
+    const callBtn = e.target.closest('[data-call-id]');
+    if (callBtn) {
+      e.stopPropagation();
+      const peerId = Number(callBtn.dataset.callId);
+      const peerUsername = callBtn.dataset.callName;
+      const callType = callBtn.dataset.callType;
+      startOutgoingCall({ peerId, peerUsername, callType });
+      return;
+    }
+
+    const toggleCard = e.target.closest('[data-toggle-friend]');
+    if (toggleCard) {
+      const friendId = Number(toggleCard.dataset.toggleFriend);
+      triggerHaptic(8);
+      toggleExpandedFriend(friendId);
+      return;
+    }
+
+    const inviteBtn = e.target.closest('[data-invite-id]');
+    if (inviteBtn && callState) {
+      const targetUserId = Number(inviteBtn.dataset.inviteId);
+      const name = inviteBtn.dataset.inviteName;
+      inviteBtn.disabled = true;
+      wsSend({
+        type: 'conf-invite',
+        toUserId: targetUserId,
+        roomId: callState.roomId,
+        callType: callState.callType
+      });
+      showToast(t('inviteSent', getDisplayName(targetUserId, name)));
+      els.addToCallModal.classList.add('hidden');
       return;
     }
 
@@ -1297,32 +1613,6 @@
         showToast(err.message);
         respBtn.disabled = false;
       }
-      return;
-    }
-
-    const unfriendBtn = e.target.closest('[data-unfriend-id]');
-    if (unfriendBtn) {
-      const friendId = Number(unfriendBtn.dataset.unfriendId);
-      const name = unfriendBtn.dataset.unfriendName;
-      if (!window.confirm(t('confirmUnfriend', name))) return;
-      try {
-        await api(`/api/friends/${friendId}`, { method: 'DELETE' });
-        delete nicknamesMap[String(friendId)];
-        saveNicknames();
-        showToast(t('friendRemoved', name));
-        await loadFriends();
-      } catch (err) {
-        showToast(err.message);
-      }
-      return;
-    }
-
-    const callBtn = e.target.closest('[data-call-id]');
-    if (callBtn) {
-      const peerId = Number(callBtn.dataset.callId);
-      const peerUsername = callBtn.dataset.callName;
-      const callType = callBtn.dataset.callType;
-      startOutgoingCall({ peerId, peerUsername, callType });
     }
   });
 
@@ -1356,7 +1646,21 @@
           if (friend) {
             friend.online = msg.online;
             friend.busy = msg.busy;
-            renderFriendsState();
+            // Update dot & status text in-place without breaking accordion animation
+            const card = els.friendsList.querySelector(`[data-friend-card="${msg.userId}"]`);
+            if (card) {
+              const sc = friend.busy ? 'busy' : friend.online ? 'online' : '';
+              const sl = friend.busy ? t('onCall') : friend.online ? t('online') : t('offline');
+              const dot = card.querySelector('.avatar-dot');
+              const st = card.querySelector('.user-state');
+              if (dot) dot.className = `avatar-dot ${sc}`;
+              if (st) {
+                st.className = `user-state ${sc}`;
+                st.textContent = sl;
+              }
+            } else {
+              renderFriendsState();
+            }
           }
           break;
         }
@@ -1394,7 +1698,31 @@
           break;
 
         case 'ice-candidate':
-          await handleRemoteIceCandidate(msg);
+          await handleRemoteIceCandidate(msg, msg.fromUserId);
+          break;
+
+        case 'conf-state':
+          await handleConfState(msg);
+          break;
+
+        case 'conf-offer':
+          await handleConfOffer(msg);
+          break;
+
+        case 'conf-answer':
+          await handleConfAnswer(msg);
+          break;
+
+        case 'conf-ice':
+          await handleRemoteIceCandidate(msg, msg.fromUserId);
+          break;
+
+        case 'conf-peer-left':
+          handleConfPeerLeft(msg);
+          break;
+
+        case 'conf-limit':
+          showToast(t('confLimitToast', msg.maxUsers || 9));
           break;
 
         case 'call-hold':
@@ -1403,32 +1731,65 @@
 
         case 'call-busy':
           showToast(t('busyMsg'));
-          cleanupCallUI();
+          if (!callState?.isConference && callState?.peers?.size <= 1) cleanupCallUI();
           break;
 
         case 'call-timeout': {
-          const rawName = msg.peerUsername || callState?.peerUsername || 'User';
-          const display = callState ? getDisplayName(callState.peerId, rawName) : rawName;
+          const rawName = msg.peerUsername || callState?.primaryPeerUsername || 'User';
+          const display = getDisplayName(msg.toUserId || callState?.primaryPeerId, rawName);
           const busyText = t('mightBeBusy', display.replace(/^@/, ''));
           showCallNotice(busyText);
           showToast(busyText, 4500);
-          cleanupCallUI();
+          if (!msg.isConference) {
+            if (callState) {
+              addCallHistoryEntry({
+                peerId: callState.primaryPeerId,
+                peerUsername: callState.primaryPeerUsername,
+                callType: callState.callType,
+                direction: 'outgoing',
+                durationSec: 0
+              });
+            }
+            cleanupCallUI();
+          }
           break;
         }
 
         case 'call-reject':
           showToast(t('declinedMsg'));
-          cleanupCallUI();
+          if (!msg.isConference) {
+            if (callState) {
+              addCallHistoryEntry({
+                peerId: callState.primaryPeerId,
+                peerUsername: callState.primaryPeerUsername,
+                callType: callState.callType,
+                direction: 'outgoing',
+                durationSec: 0
+              });
+            }
+            cleanupCallUI();
+          }
           break;
 
         case 'call-cancel':
+          if (pendingOffer) {
+            addCallHistoryEntry({
+              peerId: pendingOffer.fromUserId,
+              peerUsername: pendingOffer.fromUsername,
+              callType: pendingOffer.callType,
+              direction: 'missed',
+              isConference: pendingOffer.isConference,
+              participantCount: pendingOffer.participantCount || 2,
+              durationSec: 0
+            });
+          }
           showToast(t('cancelledMsg'));
           cleanupCallUI();
           break;
 
         case 'call-end':
           showToast(msg.reason === 'disconnected' ? t('peerDroppedMsg') : t('endedMsg'));
-          cleanupCallUI();
+          finalizeCallHistoryAndCleanup();
           break;
 
         default:
@@ -1455,7 +1816,7 @@
         handleIncomingCall(pending);
         if (Array.isArray(pending.iceCandidates)) {
           for (const c of pending.iceCandidates) {
-            await handleRemoteIceCandidate({ candidate: c });
+            await handleRemoteIceCandidate({ candidate: c }, pending.fromUserId);
           }
         }
       }
@@ -1495,22 +1856,28 @@
     return false;
   }
 
-  // --- WebRTC ---
+  // --- WebRTC & Multi-Peer Mesh Engine ---
+  async function getIceServers() {
+    if (sharedIceServers) return sharedIceServers;
+    const { iceServers } = await api('/api/ice-config');
+    sharedIceServers = iceServers;
+    setTimeout(() => {
+      sharedIceServers = null;
+    }, 8 * 60 * 1000);
+    return iceServers;
+  }
+
   async function getMediaStream(callType, cameraFacing = 'user') {
-    const audioConstraints = {
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true
-    };
+    const audioConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
     const constraints =
       callType === 'video'
         ? {
             audio: audioConstraints,
             video: {
               facingMode: cameraFacing,
-              width: { ideal: 1280, max: 1280 },
-              height: { ideal: 720, max: 720 },
-              frameRate: { ideal: 30, max: 30 }
+              width: { ideal: 960, max: 1280 },
+              height: { ideal: 540, max: 720 },
+              frameRate: { ideal: 24, max: 30 }
             }
           }
         : { audio: audioConstraints, video: false };
@@ -1525,54 +1892,197 @@
     }
   }
 
-  async function buildPeerConnection(peerId) {
-    const { iceServers } = await api('/api/ice-config');
-    const connection = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 4 });
+  function createPeerEntry(peerId, peerUsername) {
+    if (!callState) return null;
+    if (callState.peers.has(peerId)) {
+      const existing = callState.peers.get(peerId);
+      if (peerUsername) existing.username = peerUsername;
+      return existing;
+    }
 
-    remoteStream = new MediaStream();
-    els.remoteVideo.srcObject = remoteStream;
+    const display = getDisplayName(peerId, peerUsername);
+    const stream = new MediaStream();
+    let tileEl = null;
+    let videoEl = null;
+    let canvasEl = null;
+    let audioEl = null;
+
+    if (callState.callType === 'video') {
+      tileEl = document.createElement('div');
+      tileEl.className = 'remote-tile';
+      tileEl.dataset.peerTile = String(peerId);
+
+      videoEl = document.createElement('video');
+      videoEl.autoplay = true;
+      videoEl.playsInline = true;
+      videoEl.srcObject = stream;
+
+      canvasEl = document.createElement('canvas');
+      canvasEl.className = 'remote-freeze-canvas hidden';
+
+      const labelEl = document.createElement('span');
+      labelEl.className = 'remote-tile-label';
+      labelEl.textContent = display;
+
+      tileEl.appendChild(videoEl);
+      tileEl.appendChild(canvasEl);
+      tileEl.appendChild(labelEl);
+      els.remoteVideoGrid.appendChild(tileEl);
+    } else {
+      audioEl = document.createElement('audio');
+      audioEl.autoplay = true;
+      audioEl.srcObject = stream;
+      els.audioStreamPool.appendChild(audioEl);
+    }
+
+    const entry = {
+      id: peerId,
+      username: peerUsername,
+      pc: null,
+      stream,
+      tileEl,
+      videoEl,
+      canvasEl,
+      audioEl,
+      pendingIce: [],
+      held: false
+    };
+    callState.peers.set(peerId, entry);
+    updateConferenceLayout();
+    return entry;
+  }
+
+  function removePeerEntry(peerId) {
+    if (!callState) return;
+    const entry = callState.peers.get(peerId);
+    if (!entry) return;
+    if (entry.pc) {
+      entry.pc.onicecandidate = null;
+      entry.pc.ontrack = null;
+      entry.pc.oniceconnectionstatechange = null;
+      entry.pc.close();
+    }
+    if (entry.tileEl) entry.tileEl.remove();
+    if (entry.audioEl) {
+      entry.audioEl.srcObject = null;
+      entry.audioEl.remove();
+    }
+    callState.peers.delete(peerId);
+    updateConferenceLayout();
+  }
+
+  function updateConferenceLayout() {
+    if (!callState) return;
+    const remoteCount = callState.peers.size;
+    const totalCount = remoteCount + 1;
+    const isConf = totalCount > 2 || callState.isConference;
+    callState.isConference = isConf;
+
+    if (callState.callType === 'video') {
+      els.remoteVideoGrid.dataset.count = String(Math.max(1, Math.min(8, remoteCount)));
+      els.localVideoWrap.classList.toggle('conf-mini', remoteCount > 1);
+    } else {
+      els.audioParticipantsGrid.classList.toggle('hidden', !isConf);
+      if (isConf) {
+        const chips = [
+          `<div class="audio-member-chip">
+             <div class="audio-member-avatar">${escapeHtml(getAvatarInitial(currentUser.username))}</div>
+             <span class="audio-member-name">You</span>
+             ${isOnHold ? '<span class="audio-member-hold">HOLD</span>' : ''}
+           </div>`,
+          ...[...callState.peers.values()].map((p) => {
+            const d = getDisplayName(p.id, p.username);
+            return `
+              <div class="audio-member-chip">
+                <div class="audio-member-avatar">${escapeHtml(getAvatarInitial(d))}</div>
+                <span class="audio-member-name">${escapeHtml(d)}</span>
+                ${p.held ? '<span class="audio-member-hold">HOLD</span>' : ''}
+              </div>`;
+          })
+        ];
+        els.audioParticipantsGrid.innerHTML = chips.join('');
+      }
+    }
+
+    els.confCountBadge.classList.toggle('hidden', totalCount <= 2);
+    els.confCountBadge.textContent = `👥 ${totalCount}`;
+
+    if (totalCount > 2) {
+      const maxU = callState.callType === 'audio' ? 10 : 9;
+      els.hudPeerName.textContent = `${t('histGroup')} (${totalCount}/${maxU})`;
+      els.activePeerName.textContent = `${t('histGroup')} (${totalCount}/${maxU})`;
+    } else {
+      const first = [...callState.peers.values()][0];
+      const disp = first
+        ? getDisplayName(first.id, first.username)
+        : getDisplayName(callState.primaryPeerId, callState.primaryPeerUsername);
+      els.hudPeerName.textContent = disp;
+      els.activePeerName.textContent = disp;
+    }
+  }
+
+  async function attachPeerConnection(entry, isConferenceMode = false) {
+    if (entry.pc) return entry.pc;
+    const iceServers = await getIceServers();
+    const connection = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 4 });
+    entry.pc = connection;
+
+    if (localStream) {
+      localStream.getTracks().forEach((tr) => connection.addTrack(tr, localStream));
+    }
 
     connection.ontrack = (event) => {
-      event.streams[0]?.getTracks().forEach((tr) => remoteStream.addTrack(tr));
-      if (!event.streams[0] && event.track) remoteStream.addTrack(event.track);
+      event.streams[0]?.getTracks().forEach((tr) => {
+        if (!entry.stream.getTracks().some((t) => t.id === tr.id)) entry.stream.addTrack(tr);
+      });
+      if (!event.streams[0] && event.track) {
+        if (!entry.stream.getTracks().some((t) => t.id === event.track.id)) entry.stream.addTrack(event.track);
+      }
     };
 
     connection.onicecandidate = (event) => {
-      if (event.candidate) {
-        wsSend({ type: 'ice-candidate', toUserId: peerId, candidate: event.candidate });
+      if (event.candidate && callState) {
+        wsSend({
+          type: isConferenceMode || callState.isConference ? 'conf-ice' : 'ice-candidate',
+          toUserId: entry.id,
+          roomId: callState.roomId,
+          candidate: event.candidate
+        });
       }
     };
 
     connection.oniceconnectionstatechange = async () => {
-      if (!callState || !pc) return;
-      const state = pc.iceConnectionState;
-      if (state === 'connected' || state === 'completed') {
+      if (!callState || !entry.pc) return;
+      const st = entry.pc.iceConnectionState;
+      if (st === 'connected' || st === 'completed') {
         clearTimeout(outgoingRingTimer);
         setCallUiStatus(t('connected'));
         startCallTimer();
-      } else if (state === 'disconnected') {
+      } else if (st === 'disconnected') {
         setCallUiStatus(t('reconnecting'));
-      } else if (state === 'failed') {
-        setCallUiStatus(t('reconnecting'));
-        if (callState.direction === 'outgoing') {
-          try {
-            const offer = await pc.createOffer({ iceRestart: true });
-            await pc.setLocalDescription(offer);
-            wsSend({ type: 'call-renegotiate', toUserId: peerId, sdp: pc.localDescription });
-          } catch {}
-        }
+      } else if (st === 'failed' && currentUser.id < entry.id) {
+        try {
+          const offer = await entry.pc.createOffer({ iceRestart: true });
+          await entry.pc.setLocalDescription(offer);
+          wsSend({
+            type: isConferenceMode || callState.isConference ? 'conf-offer' : 'call-renegotiate',
+            toUserId: entry.id,
+            roomId: callState.roomId,
+            sdp: entry.pc.localDescription
+          });
+        } catch {}
       }
     };
 
     return connection;
   }
 
-  async function flushPendingIce() {
-    if (!pc || !pc.remoteDescription) return;
-    while (pendingIceCandidates.length > 0) {
-      const cand = pendingIceCandidates.shift();
+  async function flushPendingIceForEntry(entry) {
+    if (!entry?.pc || !entry.pc.remoteDescription) return;
+    while (entry.pendingIce.length > 0) {
+      const cand = entry.pendingIce.shift();
       try {
-        await pc.addIceCandidate(new RTCIceCandidate(cand));
+        await entry.pc.addIceCandidate(new RTCIceCandidate(cand));
       } catch {}
     }
   }
@@ -1621,8 +2131,12 @@
     els.hudTimer.textContent = '00:00';
     setCallUiStatus(statusLabel);
 
+    els.remoteVideoGrid.innerHTML = '';
+    els.audioStreamPool.innerHTML = '';
+    els.remoteVideoGrid.classList.toggle('hidden', !isVideo);
     els.voiceStage.classList.toggle('hidden', isVideo);
     els.localVideoWrap.classList.toggle('hidden', !isVideo);
+    els.localVideoWrap.classList.remove('conf-mini');
     els.toggleCamBtn.classList.toggle('hidden', !isVideo);
     els.flipCamBtn.classList.toggle('hidden', !isVideo);
     els.callDock.classList.toggle('video-dock', isVideo);
@@ -1636,11 +2150,8 @@
     camEnabled = isVideo;
     speakerEnabled = isVideo;
     isOnHold = false;
-    peerOnHold = false;
-    els.remoteVideo.muted = false;
     els.peerHoldBanner.classList.add('hidden');
     els.localFreezeCanvas.classList.add('hidden');
-    els.remoteFreezeCanvas.classList.add('hidden');
     try {
       window.KBKSAndroid?.setSpeakerphone?.(speakerEnabled);
     } catch {}
@@ -1689,22 +2200,68 @@
   }
 
   function handleRemoteCallHold(msg) {
-    if (!callState || msg.fromUserId !== callState.peerId) return;
-    peerOnHold = Boolean(msg.held);
-    if (peerOnHold) {
+    if (!callState) return;
+    const entry = callState.peers.get(msg.fromUserId);
+    if (!entry) return;
+    entry.held = Boolean(msg.held);
+
+    if (entry.held && callState.callType === 'video' && entry.videoEl && entry.canvasEl) {
+      captureFrozenVideoFrame(entry.videoEl, entry.canvasEl, false);
+    } else if (!entry.held && entry.canvasEl) {
+      entry.canvasEl.classList.add('hidden');
+    }
+
+    const anyPeerHeld = [...callState.peers.values()].some((p) => p.held);
+    if (anyPeerHeld) {
       els.peerHoldText.textContent = t('peerHoldMsg');
       els.peerHoldBanner.classList.remove('hidden');
-      if (callState.callType === 'video') {
-        captureFrozenVideoFrame(els.remoteVideo, els.remoteFreezeCanvas, false);
-      }
       setCallUiStatus(t('onHold'));
     } else {
       els.peerHoldBanner.classList.add('hidden');
-      els.remoteFreezeCanvas.classList.add('hidden');
-      setCallUiStatus(t('connected'));
+      setCallUiStatus(isOnHold ? t('onHold') : t('connected'));
     }
+    updateConferenceLayout();
   }
 
+  // --- Add Friends to Conference Picker ---
+  els.addToCallBtn.addEventListener('click', () => {
+    if (!callState) return;
+    const maxUsers = callState.callType === 'audio' ? 10 : 9;
+    const currentCount = callState.peers.size + 1;
+    els.addToCallLimit.textContent = t('addToCallLimitText', currentCount, maxUsers);
+
+    const candidates = friendsState.friends.filter(
+      (f) => f.online && !f.busy && !callState.peers.has(f.id)
+    );
+    if (candidates.length === 0) {
+      els.addToCallList.innerHTML = `<div class="empty-state">${escapeHtml(t('noOnlineInvite'))}</div>`;
+    } else {
+      els.addToCallList.innerHTML = candidates
+        .map((f) => {
+          const disp = getDisplayName(f.id, f.username);
+          return `
+            <div class="user-row">
+              <div class="user-left">
+                <div class="avatar">${escapeHtml(getAvatarInitial(disp))}</div>
+                <div class="user-meta">
+                  <div class="user-title">${escapeHtml(disp)}</div>
+                  <div class="user-sub-handle">@${escapeHtml(f.username)}</div>
+                </div>
+              </div>
+              <button class="btn-sm add pressable" data-invite-id="${f.id}" data-invite-name="${escapeHtml(f.username)}">${escapeHtml(t('inviteBtn'))}</button>
+            </div>`;
+        })
+        .join('');
+    }
+    els.addToCallModal.classList.remove('hidden');
+  });
+
+  els.closeAddToCallBtn.addEventListener('click', () => els.addToCallModal.classList.add('hidden'));
+  els.addToCallModal.addEventListener('click', (e) => {
+    if (e.target === els.addToCallModal) els.addToCallModal.classList.add('hidden');
+  });
+
+  // --- Outgoing 1-on-1 Call ---
   async function startOutgoingCall({ peerId, peerUsername, callType }) {
     if (callState || pendingOffer) {
       showToast(t('finishCallFirst'));
@@ -1724,17 +2281,24 @@
       els.localVideo.srcObject = localStream;
       els.localVideo.classList.add('mirrored');
 
-      callState = { peerId, peerUsername, callType, direction: 'outgoing' };
+      callState = {
+        callType,
+        direction: 'outgoing',
+        roomId: null,
+        isConference: false,
+        primaryPeerId: peerId,
+        primaryPeerUsername: peerUsername,
+        peers: new Map()
+      };
       openActiveCallScreen({ peerId, peerUsername, callType, statusLabel: t('ringing') });
       acquireWakeLock();
 
-      pc = await buildPeerConnection(peerId);
-      localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+      const entry = createPeerEntry(peerId, peerUsername);
+      const connection = await attachPeerConnection(entry, false);
+      const offer = await connection.createOffer();
+      await connection.setLocalDescription(offer);
 
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-
-      wsSend({ type: 'call-offer', toUserId: peerId, callType, sdp: pc.localDescription });
+      wsSend({ type: 'call-offer', toUserId: peerId, callType, sdp: connection.localDescription });
 
       clearTimeout(outgoingRingTimer);
       outgoingRingTimer = setTimeout(() => {
@@ -1744,6 +2308,13 @@
           const busyText = t('mightBeBusy', display);
           showCallNotice(busyText);
           showToast(busyText, 4500);
+          addCallHistoryEntry({
+            peerId,
+            peerUsername,
+            callType,
+            direction: 'outgoing',
+            durationSec: 0
+          });
           cleanupCallUI();
         }
       }, RING_DURATION_MS + 1500);
@@ -1767,14 +2338,20 @@
       acceptPendingOfferNow();
       return;
     }
+
     const display = getDisplayName(msg.fromUserId, msg.fromUsername);
     const hasNick = Boolean(nicknamesMap[String(msg.fromUserId)]?.trim());
 
     els.incomingAvatar.textContent = getAvatarInitial(display);
     els.incomingCallerName.textContent = display;
     els.incomingCallerSub.textContent = hasNick ? `@${msg.fromUsername}` : '';
-    els.incomingCallLabel.textContent =
-      msg.callType === 'video' ? t('incomingVideo') : t('incomingVoice');
+    els.incomingCallLabel.textContent = msg.isConference
+      ? msg.callType === 'video'
+        ? t('incomingGroupVideo')
+        : t('incomingGroupVoice')
+      : msg.callType === 'video'
+      ? t('incomingVideo')
+      : t('incomingVoice');
     els.incomingCallOverlay.classList.remove('hidden');
 
     const handledNatively = Boolean(window.KBKSAndroid?.onIncomingCall);
@@ -1789,10 +2366,7 @@
       } catch {
         startRingtone();
       }
-      // Also play web ringtone ONLY if page is visible (native service plays when backgrounded/locked)
-      if (document.visibilityState === 'visible') {
-        startRingtone();
-      }
+      if (document.visibilityState === 'visible') startRingtone();
     } else {
       startRingtone();
     }
@@ -1805,6 +2379,15 @@
       if (remainSec <= 0) {
         clearInterval(incomingRingCountdownTimer);
         if (pendingOffer) {
+          addCallHistoryEntry({
+            peerId: pendingOffer.fromUserId,
+            peerUsername: pendingOffer.fromUsername,
+            callType: pendingOffer.callType,
+            direction: 'missed',
+            isConference: pendingOffer.isConference,
+            participantCount: pendingOffer.participantCount || 2,
+            durationSec: 0
+          });
           wsSend({ type: 'call-reject', toUserId: pendingOffer.fromUserId });
           cleanupCallUI();
         }
@@ -1832,10 +2415,13 @@
       els.localVideo.classList.add('mirrored');
 
       callState = {
-        peerId: offerMsg.fromUserId,
-        peerUsername: offerMsg.fromUsername,
         callType: offerMsg.callType,
-        direction: 'incoming'
+        direction: 'incoming',
+        roomId: offerMsg.roomId || null,
+        isConference: Boolean(offerMsg.isConference),
+        primaryPeerId: offerMsg.fromUserId,
+        primaryPeerUsername: offerMsg.fromUsername,
+        peers: new Map()
       };
       openActiveCallScreen({
         peerId: offerMsg.fromUserId,
@@ -1845,16 +2431,17 @@
       });
       acquireWakeLock();
 
-      pc = await buildPeerConnection(offerMsg.fromUserId);
-      localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
-
-      await pc.setRemoteDescription(new RTCSessionDescription(offerMsg.sdp));
-      await flushPendingIce();
-
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-
-      wsSend({ type: 'call-answer', toUserId: offerMsg.fromUserId, sdp: pc.localDescription });
+      if (offerMsg.isConference && offerMsg.roomId) {
+        wsSend({ type: 'conf-join', roomId: offerMsg.roomId });
+      } else {
+        const entry = createPeerEntry(offerMsg.fromUserId, offerMsg.fromUsername);
+        const connection = await attachPeerConnection(entry, false);
+        await connection.setRemoteDescription(new RTCSessionDescription(offerMsg.sdp));
+        await flushPendingIceForEntry(entry);
+        const answer = await connection.createAnswer();
+        await connection.setLocalDescription(answer);
+        wsSend({ type: 'call-answer', toUserId: offerMsg.fromUserId, sdp: connection.localDescription });
+      }
     } catch {
       showToast(t('permDenied'));
       wsSend({ type: 'call-reject', toUserId: offerMsg.fromUserId });
@@ -1863,9 +2450,17 @@
   }
 
   els.acceptCallBtn.addEventListener('click', acceptPendingOfferNow);
-
   els.declineCallBtn.addEventListener('click', () => {
     if (!pendingOffer) return;
+    addCallHistoryEntry({
+      peerId: pendingOffer.fromUserId,
+      peerUsername: pendingOffer.fromUsername,
+      callType: pendingOffer.callType,
+      direction: 'missed',
+      isConference: pendingOffer.isConference,
+      participantCount: pendingOffer.participantCount || 2,
+      durationSec: 0
+    });
     wsSend({ type: 'call-reject', toUserId: pendingOffer.fromUserId });
     cleanupCallUI();
   });
@@ -1887,33 +2482,99 @@
   window.__kbksDeclineCall = () => els.declineCallBtn.click();
 
   async function handleCallAnswer(msg) {
-    if (!pc || !callState || msg.fromUserId !== callState.peerId) return;
+    if (!callState) return;
+    const entry = callState.peers.get(msg.fromUserId);
+    if (!entry?.pc) return;
     clearTimeout(outgoingRingTimer);
     setCallUiStatus(t('connecting'));
-    await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-    await flushPendingIce();
+    await entry.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    await flushPendingIceForEntry(entry);
   }
 
   async function handleRenegotiate(msg) {
-    if (!pc || !callState || msg.fromUserId !== callState.peerId) return;
-    await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-    await flushPendingIce();
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-    wsSend({ type: 'call-answer', toUserId: msg.fromUserId, sdp: pc.localDescription });
+    if (!callState) return;
+    const entry = callState.peers.get(msg.fromUserId);
+    if (!entry?.pc) return;
+    await entry.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    await flushPendingIceForEntry(entry);
+    const answer = await entry.pc.createAnswer();
+    await entry.pc.setLocalDescription(answer);
+    wsSend({ type: 'call-answer', toUserId: msg.fromUserId, sdp: entry.pc.localDescription });
   }
 
-  async function handleRemoteIceCandidate(msg) {
-    if (!msg.candidate) return;
-    if (pc && pc.remoteDescription) {
+  async function handleRemoteIceCandidate(msg, fromUserId) {
+    if (!msg.candidate || !callState) return;
+    const entry = callState.peers.get(fromUserId) || [...callState.peers.values()][0];
+    if (!entry) return;
+    if (entry.pc && entry.pc.remoteDescription) {
       try {
-        await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+        await entry.pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
       } catch {}
     } else {
-      pendingIceCandidates.push(msg.candidate);
+      entry.pendingIce.push(msg.candidate);
     }
   }
 
+  // --- Conference Mesh Handlers ---
+  async function handleConfState(msg) {
+    if (!callState) return;
+    callState.roomId = msg.roomId;
+    if (msg.members && msg.members.length > 2) callState.isConference = true;
+
+    for (const m of msg.members || []) {
+      if (m.id === currentUser.id) continue;
+      const entry = createPeerEntry(m.id, m.username);
+      if (!entry.pc) {
+        const connection = await attachPeerConnection(entry, true);
+        if (currentUser.id < m.id) {
+          const offer = await connection.createOffer();
+          await connection.setLocalDescription(offer);
+          wsSend({
+            type: 'conf-offer',
+            toUserId: m.id,
+            roomId: msg.roomId,
+            sdp: connection.localDescription
+          });
+        }
+      }
+    }
+    updateConferenceLayout();
+  }
+
+  async function handleConfOffer(msg) {
+    if (!callState) return;
+    callState.roomId = msg.roomId || callState.roomId;
+    const entry = createPeerEntry(msg.fromUserId, msg.fromUsername);
+    const connection = await attachPeerConnection(entry, true);
+    await connection.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    await flushPendingIceForEntry(entry);
+    const answer = await connection.createAnswer();
+    await connection.setLocalDescription(answer);
+    wsSend({
+      type: 'conf-answer',
+      toUserId: msg.fromUserId,
+      roomId: callState.roomId,
+      sdp: connection.localDescription
+    });
+  }
+
+  async function handleConfAnswer(msg) {
+    if (!callState) return;
+    const entry = callState.peers.get(msg.fromUserId);
+    if (!entry?.pc) return;
+    await entry.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    await flushPendingIceForEntry(entry);
+  }
+
+  function handleConfPeerLeft(msg) {
+    if (!callState) return;
+    removePeerEntry(msg.userId);
+    if (callState.peers.size === 0) {
+      finalizeCallHistoryAndCleanup();
+    }
+  }
+
+  // --- In-Call Controls ---
   els.toggleMicBtn.addEventListener('click', () => {
     if (!localStream || isOnHold) return;
     micEnabled = !micEnabled;
@@ -1944,12 +2605,19 @@
   els.toggleHoldBtn.addEventListener('click', () => {
     if (!callState || !localStream) return;
     isOnHold = !isOnHold;
+    const setAllAudioMuted = (muted) => {
+      for (const p of callState.peers.values()) {
+        if (p.videoEl) p.videoEl.muted = muted;
+        if (p.audioEl) p.audioEl.muted = muted;
+      }
+    };
+
     if (isOnHold) {
       micEnabled = false;
       localStream.getAudioTracks().forEach((tr) => {
         tr.enabled = false;
       });
-      els.remoteVideo.muted = true;
+      setAllAudioMuted(true);
       if (callState.callType === 'video') {
         captureFrozenVideoFrame(els.localVideo, els.localFreezeCanvas, facingMode === 'user');
         camEnabled = false;
@@ -1963,7 +2631,7 @@
       localStream.getAudioTracks().forEach((tr) => {
         tr.enabled = true;
       });
-      els.remoteVideo.muted = false;
+      setAllAudioMuted(false);
       if (callState.callType === 'video') {
         els.localFreezeCanvas.classList.add('hidden');
         camEnabled = true;
@@ -1971,14 +2639,21 @@
           tr.enabled = true;
         });
       }
-      setCallUiStatus(peerOnHold ? t('onHold') : t('connected'));
+      const anyHeld = [...callState.peers.values()].some((p) => p.held);
+      setCallUiStatus(anyHeld ? t('onHold') : t('connected'));
     }
-    wsSend({ type: 'call-hold', toUserId: callState.peerId, held: isOnHold });
+
+    if (callState.roomId) {
+      wsSend({ type: 'call-hold', toUserId: callState.primaryPeerId, held: isOnHold });
+    } else {
+      wsSend({ type: 'call-hold', toUserId: callState.primaryPeerId, held: isOnHold });
+    }
+    updateConferenceLayout();
     updateControlButtons();
   });
 
   els.flipCamBtn.addEventListener('click', async () => {
-    if (!localStream || !pc || callState?.callType !== 'video') return;
+    if (!localStream || !callState || callState.callType !== 'video') return;
     const prevFacing = facingMode;
     const nextFacing = facingMode === 'user' ? 'environment' : 'user';
     const oldVideoTracks = localStream.getVideoTracks();
@@ -1989,22 +2664,14 @@
     let newStream = null;
     try {
       newStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: nextFacing,
-          width: { ideal: 1280, max: 1280 },
-          height: { ideal: 720, max: 720 }
-        }
+        video: { facingMode: nextFacing, width: { ideal: 960, max: 1280 }, height: { ideal: 540, max: 720 } }
       });
     } catch {
       try {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const cams = devices.filter((d) => d.kind === 'videoinput');
         const altCam = cams.find((d) => d.deviceId !== currentDeviceId);
-        if (altCam) {
-          newStream = await navigator.mediaDevices.getUserMedia({
-            video: { deviceId: { exact: altCam.deviceId } }
-          });
-        }
+        if (altCam) newStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: altCam.deviceId } } });
       } catch {}
     }
 
@@ -2023,17 +2690,20 @@
     const newVideoTrack = newStream.getVideoTracks()[0];
     if (newVideoTrack) {
       newVideoTrack.enabled = camEnabled;
-      const sender =
-        pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
-        pc.getSenders().find((s) => s.track === null);
-      if (sender) await sender.replaceTrack(newVideoTrack);
+      for (const p of callState.peers.values()) {
+        if (!p.pc) continue;
+        const sender =
+          p.pc.getSenders().find((s) => s.track && s.track.kind === 'video') ||
+          p.pc.getSenders().find((s) => s.track === null);
+        if (sender) await sender.replaceTrack(newVideoTrack);
+      }
       localStream = new MediaStream([...localStream.getAudioTracks(), newVideoTrack]);
       els.localVideo.srcObject = localStream;
       els.localVideo.classList.toggle('mirrored', facingMode === 'user');
     }
   });
 
-  // Local Device Recording
+  // Local Device Recording (mixes ALL conference audio tracks!)
   function saveBlobToDevice(blob, filename, mimeType) {
     if (window.KBKSAndroid?.saveRecording) {
       const reader = new FileReader();
@@ -2071,8 +2741,12 @@
     if (localStream && localStream.getAudioTracks().length > 0) {
       ctx.createMediaStreamSource(new MediaStream(localStream.getAudioTracks())).connect(dest);
     }
-    if (remoteStream && remoteStream.getAudioTracks().length > 0) {
-      ctx.createMediaStreamSource(new MediaStream(remoteStream.getAudioTracks())).connect(dest);
+    if (callState) {
+      for (const p of callState.peers.values()) {
+        if (p.stream && p.stream.getAudioTracks().length > 0) {
+          ctx.createMediaStreamSource(new MediaStream(p.stream.getAudioTracks())).connect(dest);
+        }
+      }
     }
     return dest;
   }
@@ -2123,7 +2797,8 @@
     const recCtx = new Ctx();
     const mixedAudio = buildMixedAudioGraph(recCtx);
 
-    const videoTrack = remoteStream?.getVideoTracks()?.[0] || localStream?.getVideoTracks()?.[0];
+    const firstPeer = callState ? [...callState.peers.values()][0] : null;
+    const videoTrack = firstPeer?.stream?.getVideoTracks()?.[0] || localStream?.getVideoTracks()?.[0];
     const tracks = [...mixedAudio.stream.getAudioTracks()];
     if (videoTrack) tracks.unshift(videoTrack);
     const combinedStream = new MediaStream(tracks);
@@ -2162,7 +2837,7 @@
   function startCallRecording() {
     if (isRecording || !callState) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    const peerName = (callState.peerUsername || 'friend').replace(/[^a-zA-Z0-9_-]/g, '');
+    const peerName = (callState.primaryPeerUsername || 'group').replace(/[^a-zA-Z0-9_-]/g, '');
 
     let started = false;
     try {
@@ -2212,12 +2887,34 @@
     else startCallRecording();
   });
 
-  els.hangupBtn.addEventListener('click', () => {
+  function finalizeCallHistoryAndCleanup() {
     if (callState) {
-      const msgType = els.hudStatus.textContent === t('ringing') ? 'call-cancel' : 'call-end';
-      wsSend({ type: msgType, toUserId: callState.peerId });
+      const dur = callStartedAt > 0 ? Math.max(0, Math.floor((Date.now() - callStartedAt) / 1000)) : 0;
+      addCallHistoryEntry({
+        peerId: callState.primaryPeerId,
+        peerUsername: callState.primaryPeerUsername,
+        callType: callState.callType,
+        direction: callState.direction,
+        isConference: callState.isConference,
+        participantCount: callState.peers.size + 1,
+        durationSec: dur
+      });
     }
     cleanupCallUI();
+  }
+
+  els.hangupBtn.addEventListener('click', () => {
+    if (callState) {
+      if (callState.roomId) {
+        wsSend({ type: 'conf-leave', roomId: callState.roomId });
+      } else {
+        const msgType = els.hudStatus.textContent === t('ringing') ? 'call-cancel' : 'call-end';
+        wsSend({ type: msgType, toUserId: callState.primaryPeerId });
+      }
+      finalizeCallHistoryAndCleanup();
+    } else {
+      cleanupCallUI();
+    }
   });
 
   function cleanupCallUI() {
@@ -2230,33 +2927,29 @@
       clearInterval(callTimerInterval);
       callTimerInterval = null;
     }
-    if (pc) {
-      pc.onicecandidate = null;
-      pc.ontrack = null;
-      pc.oniceconnectionstatechange = null;
-      pc.close();
-      pc = null;
+    callStartedAt = 0;
+    if (callState) {
+      for (const peerId of [...callState.peers.keys()]) removePeerEntry(peerId);
     }
     if (localStream) {
       localStream.getTracks().forEach((tr) => tr.stop());
       localStream = null;
     }
-    remoteStream = null;
     els.localVideo.srcObject = null;
-    els.remoteVideo.srcObject = null;
-    els.remoteVideo.muted = false;
+    els.remoteVideoGrid.innerHTML = '';
+    els.audioStreamPool.innerHTML = '';
+    els.audioParticipantsGrid.innerHTML = '';
     els.localFreezeCanvas.classList.add('hidden');
-    els.remoteFreezeCanvas.classList.add('hidden');
     els.peerHoldBanner.classList.add('hidden');
+    els.confCountBadge.classList.add('hidden');
+    els.addToCallModal.classList.add('hidden');
     isOnHold = false;
-    peerOnHold = false;
     speakerEnabled = false;
     try {
       window.KBKSAndroid?.setSpeakerphone?.(false);
     } catch {}
     callState = null;
     pendingOffer = null;
-    pendingIceCandidates = [];
     els.incomingCallOverlay.classList.add('hidden');
     els.activeCallOverlay.classList.add('hidden');
     try {
@@ -2264,21 +2957,22 @@
     } catch {}
   }
 
-  // --- Boot (Zero Login Flash!) ---
+  // --- Boot ---
   async function boot() {
     applyTheme(themePreference);
     applyLanguage(currentLang);
     await loadCustomRingtoneFromDevice();
     renderRingtoneList();
+    loadApkDownloadCard();
 
     if (!token) {
       showAuthScreen();
       return;
     }
 
-    // Show cached app UI immediately with 0ms login flash
     showAppScreen();
     renderFriendsState();
+    renderCallHistory();
     connectWebSocket();
     checkPendingCallViaHttp();
 
@@ -2289,7 +2983,6 @@
       showAppScreen();
       await loadFriends();
     } catch (err) {
-      // Only kick back to Login if token is explicitly invalid (401), not on slow Render wake/network error
       if (err.status === 401) clearSession();
     }
   }

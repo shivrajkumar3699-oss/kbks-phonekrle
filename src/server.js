@@ -91,8 +91,11 @@ async function createAppServer(options = {}) {
 
   // Real-time socket registry: userId -> Set<WebSocket>
   const userSockets = new Map();
-  // Active calls: userId -> peerUserId
+  // Active calls: userId -> peerUserId (1-on-1)
   const activeCalls = new Map();
+  // Conference rooms: roomId -> { id, callType, maxUsers, members: Map<userId, { id, username }>, pendingInvites: Set<userId> }
+  const rooms = new Map();
+  const userRoom = new Map();
   // Pending ringing calls waiting up to 45s: targetUserId -> pending call object
   const pendingCalls = new Map();
   const RING_TIMEOUT_MS = options.ringTimeoutMs ?? 45000;
@@ -102,7 +105,74 @@ async function createAppServer(options = {}) {
     if (!entry) return null;
     clearTimeout(entry.timer);
     pendingCalls.delete(targetUserId);
+    if (entry.roomId) {
+      const rm = rooms.get(entry.roomId);
+      if (rm) rm.pendingInvites.delete(targetUserId);
+    }
     return entry;
+  }
+
+  function broadcastRoom(room, payload, excludeUserId = null) {
+    for (const memberId of room.members.keys()) {
+      if (excludeUserId !== null && memberId === excludeUserId) continue;
+      sendToUser(memberId, payload);
+    }
+  }
+
+  async function ensureRoomForCall(userId, callTypeHint) {
+    const existingRoomId = userRoom.get(userId);
+    if (existingRoomId && rooms.has(existingRoomId)) {
+      return rooms.get(existingRoomId);
+    }
+    const peerId = activeCalls.get(userId);
+    const u1 = await db.findUserById(userId);
+    const u2 = peerId ? await db.findUserById(peerId) : null;
+    const callType = callTypeHint === 'audio' ? 'audio' : 'video';
+    const maxUsers = callType === 'audio' ? 10 : 9;
+    const roomId = crypto.randomUUID();
+    const members = new Map();
+    if (u1) members.set(u1.id, { id: u1.id, username: u1.username });
+    if (u2) members.set(u2.id, { id: u2.id, username: u2.username });
+    const room = { id: roomId, callType, maxUsers, members, pendingInvites: new Set() };
+    rooms.set(roomId, room);
+    for (const mid of members.keys()) userRoom.set(mid, roomId);
+    broadcastRoom(room, {
+      type: 'conf-state',
+      roomId,
+      callType,
+      maxUsers,
+      members: [...members.values()]
+    });
+    return room;
+  }
+
+  function removeUserFromRoom(userId) {
+    const roomId = userRoom.get(userId);
+    if (!roomId) return false;
+    userRoom.delete(userId);
+    const room = rooms.get(roomId);
+    if (!room) return true;
+    room.members.delete(userId);
+    notifyFriendsPresence(userId);
+
+    const remaining = [...room.members.values()];
+    broadcastRoom(room, {
+      type: 'conf-peer-left',
+      roomId,
+      userId,
+      members: remaining
+    });
+
+    if (room.members.size <= 1 && room.pendingInvites.size === 0) {
+      for (const rem of remaining) {
+        userRoom.delete(rem.id);
+        activeCalls.delete(rem.id);
+        sendToUser(rem.id, { type: 'call-end', fromUserId: userId, roomId });
+        notifyFriendsPresence(rem.id);
+      }
+      rooms.delete(roomId);
+    }
+    return true;
   }
 
   function isUserOnline(userId) {
@@ -115,7 +185,7 @@ async function createAppServer(options = {}) {
   }
 
   function isUserBusy(userId) {
-    return activeCalls.has(userId);
+    return activeCalls.has(userId) || userRoom.has(userId);
   }
 
   function sendToUser(userId, payload) {
@@ -355,6 +425,30 @@ async function createAppServer(options = {}) {
     }
   });
 
+  app.get('/api/apk-info', (req, res) => {
+    const apkPath = path.join(publicDir, 'downloads', 'KBKS-PK.apk');
+    if (!fs.existsSync(apkPath)) {
+      return res.json({ available: false });
+    }
+    const stat = fs.statSync(apkPath);
+    return res.json({
+      available: true,
+      version: 'v0.1',
+      filename: 'KBKS-PK.apk',
+      sizeBytes: stat.size,
+      url: '/download/apk'
+    });
+  });
+
+  app.get('/download/apk', (req, res) => {
+    const apkPath = path.join(publicDir, 'downloads', 'KBKS-PK.apk');
+    if (!fs.existsSync(apkPath)) {
+      return res.status(404).send('APK build abhi upload nahi hua hai.');
+    }
+    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+    return res.download(apkPath, 'KBKS-PK.apk');
+  });
+
   app.get('/api/pending-call', requireAuth, (req, res) => {
     const pendingForMe = pendingCalls.get(req.user.id);
     if (!pendingForMe || pendingForMe.expiresAt <= Date.now()) {
@@ -367,6 +461,9 @@ async function createAppServer(options = {}) {
         fromUsername: pendingForMe.fromUsername,
         callType: pendingForMe.callType,
         sdp: pendingForMe.sdp,
+        roomId: pendingForMe.roomId || null,
+        isConference: Boolean(pendingForMe.isConference),
+        participantCount: pendingForMe.participantCount || 2,
         remainingMs: Math.max(1000, pendingForMe.expiresAt - Date.now()),
         iceCandidates: pendingForMe.iceCandidates
       }
@@ -407,7 +504,7 @@ async function createAppServer(options = {}) {
     ws.send(JSON.stringify({ type: 'connected', userId, username: currentUser.username }));
     notifyFriendsPresence(userId);
 
-    // If a friend is currently ringing this user (within 60s window), deliver immediately on connect/reopen
+    // If a friend is currently ringing this user (within 45s window), deliver immediately on connect/reopen
     const pendingForMe = pendingCalls.get(userId);
     if (pendingForMe && pendingForMe.expiresAt > Date.now()) {
       ws.send(
@@ -417,6 +514,9 @@ async function createAppServer(options = {}) {
           fromUsername: pendingForMe.fromUsername,
           callType: pendingForMe.callType,
           sdp: pendingForMe.sdp,
+          roomId: pendingForMe.roomId || null,
+          isConference: Boolean(pendingForMe.isConference),
+          participantCount: pendingForMe.participantCount || 2,
           remainingMs: Math.max(1000, pendingForMe.expiresAt - Date.now())
         })
       );
@@ -454,6 +554,9 @@ async function createAppServer(options = {}) {
               fromUsername: pendingForMe.fromUsername,
               callType: pendingForMe.callType,
               sdp: pendingForMe.sdp,
+              roomId: pendingForMe.roomId || null,
+              isConference: Boolean(pendingForMe.isConference),
+              participantCount: pendingForMe.participantCount || 2,
               remainingMs: Math.max(1000, pendingForMe.expiresAt - Date.now())
             })
           );
@@ -470,11 +573,44 @@ async function createAppServer(options = {}) {
         return;
       }
 
+      if (msg.type === 'conf-join') {
+        const room = rooms.get(String(msg.roomId || ''));
+        if (!room) {
+          ws.send(JSON.stringify({ type: 'call-cancel', reason: 'room-closed' }));
+          return;
+        }
+        if (room.members.size >= room.maxUsers) {
+          ws.send(JSON.stringify({ type: 'conf-limit', maxUsers: room.maxUsers }));
+          return;
+        }
+        clearPendingCall(userId);
+        room.pendingInvites.delete(userId);
+        room.members.set(userId, { id: userId, username: currentUser.username });
+        userRoom.set(userId, room.id);
+        notifyFriendsPresence(userId);
+
+        broadcastRoom(room, {
+          type: 'conf-state',
+          roomId: room.id,
+          callType: room.callType,
+          maxUsers: room.maxUsers,
+          members: [...room.members.values()]
+        });
+        return;
+      }
+
+      if (msg.type === 'conf-leave') {
+        clearPendingCall(userId);
+        removeUserFromRoom(userId);
+        return;
+      }
+
       const targetId = Number(msg.toUserId);
       if (!Number.isInteger(targetId) || targetId <= 0 || targetId === userId) return;
 
-      // Enforce friendship before relaying any call signaling
-      const allowed = await db.areFriends(userId, targetId);
+      const sameRoom =
+        userRoom.has(userId) && userRoom.get(userId) === userRoom.get(targetId);
+      const allowed = sameRoom || (await db.areFriends(userId, targetId));
       if (!allowed) {
         ws.send(JSON.stringify({ type: 'call-error', toUserId: targetId, reason: 'not-friends' }));
         return;
@@ -586,20 +722,147 @@ async function createAppServer(options = {}) {
           break;
         }
 
-        case 'call-hold': {
-          sendToUser(targetId, {
-            type: 'call-hold',
+        case 'conf-invite': {
+          if (isUserBusy(targetId)) {
+            ws.send(JSON.stringify({ type: 'call-busy', toUserId: targetId }));
+            return;
+          }
+          const room = await ensureRoomForCall(userId, msg.callType);
+          if (room.members.size + room.pendingInvites.size >= room.maxUsers) {
+            ws.send(JSON.stringify({ type: 'conf-limit', maxUsers: room.maxUsers, callType: room.callType }));
+            return;
+          }
+
+          clearPendingCall(targetId);
+          const targetUser = await db.findUserById(targetId);
+          const expiresAt = Date.now() + RING_TIMEOUT_MS;
+          room.pendingInvites.add(targetId);
+
+          const timer = setTimeout(() => {
+            const expired = clearPendingCall(targetId);
+            if (!expired) return;
+            room.pendingInvites.delete(targetId);
+            sendToUser(userId, {
+              type: 'call-timeout',
+              toUserId: targetId,
+              peerUsername: expired.toUsername,
+              isConference: true
+            });
+            sendToUser(targetId, {
+              type: 'call-cancel',
+              fromUserId: userId,
+              reason: 'timeout'
+            });
+          }, RING_TIMEOUT_MS);
+          timer.unref();
+
+          pendingCalls.set(targetId, {
             fromUserId: userId,
-            held: Boolean(msg.held)
+            fromUsername: currentUser.username,
+            toUserId: targetId,
+            toUsername: targetUser ? targetUser.username : 'User',
+            callType: room.callType,
+            sdp: null,
+            roomId: room.id,
+            isConference: true,
+            participantCount: room.members.size,
+            iceCandidates: [],
+            timer,
+            expiresAt
           });
+
+          sendToUser(targetId, {
+            type: 'incoming-call',
+            fromUserId: userId,
+            fromUsername: currentUser.username,
+            callType: room.callType,
+            sdp: null,
+            roomId: room.id,
+            isConference: true,
+            participantCount: room.members.size,
+            remainingMs: RING_TIMEOUT_MS
+          });
+
+          ws.send(JSON.stringify({
+            type: 'conf-invite-sent',
+            roomId: room.id,
+            toUserId: targetId,
+            maxUsers: room.maxUsers
+          }));
+          break;
+        }
+
+        case 'conf-offer':
+        case 'conf-answer':
+        case 'conf-ice': {
+          sendToUser(targetId, {
+            type: msg.type,
+            fromUserId: userId,
+            fromUsername: currentUser.username,
+            roomId: msg.roomId,
+            sdp: msg.sdp,
+            candidate: msg.candidate
+          });
+          break;
+        }
+
+        case 'call-hold': {
+          const roomId = userRoom.get(userId);
+          if (roomId && rooms.has(roomId)) {
+            broadcastRoom(
+              rooms.get(roomId),
+              { type: 'call-hold', fromUserId: userId, held: Boolean(msg.held) },
+              userId
+            );
+          } else {
+            sendToUser(targetId, {
+              type: 'call-hold',
+              fromUserId: userId,
+              held: Boolean(msg.held)
+            });
+          }
           break;
         }
 
         case 'call-reject':
         case 'call-cancel':
         case 'call-end': {
-          clearPendingCall(userId);
+          const pendingForMe = clearPendingCall(userId);
           clearPendingCall(targetId);
+
+          if (msg.type === 'call-end' && userRoom.has(userId)) {
+            removeUserFromRoom(userId);
+            break;
+          }
+
+          if (pendingForMe && pendingForMe.isConference) {
+            sendToUser(targetId, {
+              type: 'call-reject',
+              fromUserId: userId,
+              isConference: true
+            });
+            const rm = pendingForMe.roomId ? rooms.get(pendingForMe.roomId) : null;
+            if (rm && rm.members.size <= 1 && rm.pendingInvites.size === 0) {
+              for (const rem of rm.members.values()) {
+                userRoom.delete(rem.id);
+                activeCalls.delete(rem.id);
+                sendToUser(rem.id, { type: 'call-end', fromUserId: userId, roomId: rm.id });
+                notifyFriendsPresence(rem.id);
+              }
+              rooms.delete(rm.id);
+            }
+            const mySet = userSockets.get(userId);
+            if (mySet) {
+              const syncRaw = JSON.stringify({ type: 'call-cancel', fromUserId: targetId, reason: 'handled-elsewhere' });
+              for (const otherWs of mySet) {
+                if (otherWs !== ws && otherWs.readyState === WebSocket.OPEN) {
+                  otherWs.send(syncRaw);
+                }
+              }
+            }
+            break;
+          }
+
           if (activeCalls.get(userId) === targetId) activeCalls.delete(userId);
           if (activeCalls.get(targetId) === userId) activeCalls.delete(targetId);
           notifyFriendsPresence(userId);
@@ -633,6 +896,9 @@ async function createAppServer(options = {}) {
         set.delete(ws);
         if (set.size === 0) {
           userSockets.delete(userId);
+          if (userRoom.has(userId)) {
+            removeUserFromRoom(userId);
+          }
           const peerId = activeCalls.get(userId);
           if (peerId) {
             const pendingToPeer = pendingCalls.get(peerId);

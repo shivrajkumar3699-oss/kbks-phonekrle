@@ -82,6 +82,9 @@ async function run() {
     assert.strictEqual(health.data.app, 'KBKS PHONEKRLE');
     assert.strictEqual(health.data.dbMode, 'local');
 
+    const apkInfo = await jsonFetch(baseUrl, '/api/apk-info');
+    assert.strictEqual(apkInfo.status, 200);
+
     // 2. Sign up User A and User B
     const signupA = await jsonFetch(baseUrl, '/api/auth/signup', {
       method: 'POST',
@@ -236,7 +239,106 @@ async function run() {
     const autoCancelled = await wsB.waitFor((m) => m.type === 'call-cancel');
     assert.strictEqual(autoCancelled.reason, 'timeout');
 
-    // 12. Verify all 5 ringtones, 9 custom icons, and lame.min.js are served with 200
+    // 12. Multi-user conference call (promote 1-on-1 to conference with User C)
+    const signupC = await jsonFetch(baseUrl, '/api/auth/signup', {
+      method: 'POST',
+      body: { username: 'Dost_03', password: 'password123' }
+    });
+    assert.strictEqual(signupC.status, 201);
+    const tokenC = signupC.data.token;
+    const userC = signupC.data.user;
+    const wsC = await connectWs(wsUrl, tokenC);
+    await wsC.waitFor((m) => m.type === 'connected');
+
+    try {
+      const reqAC = await jsonFetch(baseUrl, '/api/friends/request', {
+        method: 'POST',
+        token: tokenA,
+        body: { targetUserId: userC.id }
+      });
+      assert.strictEqual(reqAC.status, 200);
+      const acceptAC = await jsonFetch(baseUrl, '/api/friends/respond', {
+        method: 'POST',
+        token: tokenC,
+        body: { requestId: reqAC.data.requestId, action: 'accept' }
+      });
+      assert.strictEqual(acceptAC.status, 200);
+
+      // Establish 1-on-1 call between A and B
+      wsA.send(JSON.stringify({
+        type: 'call-offer',
+        toUserId: userB.id,
+        callType: 'video',
+        sdp: { type: 'offer', sdp: 'v=0-conf-init' }
+      }));
+      await wsB.waitFor((m) => m.type === 'incoming-call');
+      wsB.send(JSON.stringify({
+        type: 'call-answer',
+        toUserId: userA.id,
+        sdp: { type: 'answer', sdp: 'v=0-conf-init-ans' }
+      }));
+      await wsA.waitFor((m) => m.type === 'call-answer');
+
+      // User A invites User C to conference
+      wsA.send(JSON.stringify({
+        type: 'conf-invite',
+        toUserId: userC.id,
+        callType: 'video'
+      }));
+      const confSent = await wsA.waitFor((m) => m.type === 'conf-invite-sent');
+      assert.strictEqual(confSent.maxUsers, 9);
+      const confStateA1 = await wsA.waitFor((m) => m.type === 'conf-state');
+      assert.strictEqual(confStateA1.members.length, 2);
+
+      const confIncomingC = await wsC.waitFor((m) => m.type === 'incoming-call');
+      assert.strictEqual(confIncomingC.isConference, true);
+      assert.strictEqual(confIncomingC.roomId, confSent.roomId);
+
+      // User C joins conference
+      wsC.send(JSON.stringify({ type: 'conf-join', roomId: confIncomingC.roomId }));
+      const confStateC = await wsC.waitFor((m) => m.type === 'conf-state');
+      assert.strictEqual(confStateC.members.length, 3);
+      assert.strictEqual(confStateC.maxUsers, 9);
+
+      // Mesh offer/answer/ice between B and C
+      wsB.send(JSON.stringify({
+        type: 'conf-offer',
+        toUserId: userC.id,
+        roomId: confIncomingC.roomId,
+        sdp: { type: 'offer', sdp: 'v=0-mesh-offer' }
+      }));
+      const meshOffer = await wsC.waitFor((m) => m.type === 'conf-offer');
+      assert.strictEqual(meshOffer.fromUserId, userB.id);
+
+      wsC.send(JSON.stringify({
+        type: 'conf-answer',
+        toUserId: userB.id,
+        roomId: confIncomingC.roomId,
+        sdp: { type: 'answer', sdp: 'v=0-mesh-ans' }
+      }));
+      const meshAns = await wsB.waitFor((m) => m.type === 'conf-answer');
+      assert.strictEqual(meshAns.fromUserId, userC.id);
+
+      wsC.send(JSON.stringify({
+        type: 'conf-ice',
+        toUserId: userB.id,
+        roomId: confIncomingC.roomId,
+        candidate: { candidate: 'candidate:3 1 UDP 2122252543 1.2.3.4 50002 typ host' }
+      }));
+      const meshIce = await wsB.waitFor((m) => m.type === 'conf-ice');
+      assert.strictEqual(meshIce.fromUserId, userC.id);
+
+      // User C leaves, A leaves, B leaves
+      wsC.send(JSON.stringify({ type: 'conf-leave' }));
+      const peerLeftA = await wsA.waitFor((m) => m.type === 'conf-peer-left' && m.userId === userC.id);
+      assert.strictEqual(peerLeftA.userId, userC.id);
+      wsA.send(JSON.stringify({ type: 'conf-leave' }));
+      wsB.send(JSON.stringify({ type: 'conf-leave' }));
+    } finally {
+      wsC.close();
+    }
+
+    // 13. Verify all 5 ringtones, 9+3+1 custom icons, and lame.min.js are served with 200
     const requiredAssets = [
       '/vendor/lame.min.js',
       '/ringtones/japanese%20folk.mp3',
@@ -252,12 +354,24 @@ async function run() {
       '/assets/icons/mic-off.png',
       '/assets/icons/cam-on.png',
       '/assets/icons/cam-off.png',
-      '/assets/icons/video-call.png'
+      '/assets/icons/video-call.png',
+      '/assets/icons/hold.png',
+      '/assets/icons/speaker-on.png',
+      '/assets/icons/speaker-off.png',
+      '/assets/icons/add-contact.png'
     ];
     for (const asset of requiredAssets) {
       const r = await fetch(`${baseUrl}${asset}`);
       assert.strictEqual(r.status, 200, `Asset ${asset} returned ${r.status}`);
     }
+
+    // 14. Verify APK hosting endpoint returns the built APK
+    const apkMeta = await jsonFetch(baseUrl, '/api/apk-info');
+    assert.strictEqual(apkMeta.status, 200);
+    assert.strictEqual(apkMeta.data.available, true);
+    assert(apkMeta.data.sizeBytes > 1000000, 'Expected APK size > 1MB');
+    const apkRes = await fetch(`${baseUrl}/download/apk`, { method: 'HEAD' });
+    assert.strictEqual(apkRes.status, 200);
 
     console.log('ALL E2E TESTS PASSED!');
   } finally {

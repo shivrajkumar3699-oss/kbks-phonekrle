@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 <body>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -79,12 +79,24 @@
 
         <div id="authError" class="error-banner hidden" role="alert"></div>
 
-        <button id="authSubmitBtn" class="ios-primary-btn springy" type="submit"></button>
+        <button id="authSubmitBtn" class="ios-primary-btn pressable" type="submit"></button>
       </form>
+
+      <!-- Website-only APK Download Card -->
+      <a id="authApkDownload" class="apk-download-card pressable hidden" href="/download/apk" download="KBKS-PK.apk">
+        <div class="apk-dl-left">
+          <span class="apk-dl-badge">APK</span>
+          <div>
+            <strong id="authApkTitle">Download KBKS PK App</strong>
+            <small id="authApkMeta">v0.1 • Android APK</small>
+          </div>
+        </div>
+        <span class="apk-dl-arrow">⬇</span>
+      </a>
     </section>
   </main>
 
-  <!-- MAIN APP SCREEN (starts hidden; inline script reveals synchronously if logged in -> 0ms flash) -->
+  <!-- MAIN APP SCREEN -->
   <div id="appView" class="app-shell hidden">
     <header class="ios-navbar">
       <div class="topbar-brand">
@@ -98,87 +110,136 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="installBtn" class="ios-circle-btn springy hidden" type="button" title="Install">📲</button>
-        <button id="openSettingsBtn" class="ios-circle-btn springy" type="button" title="Settings">⚙️</button>
+        <button id="installBtn" class="ios-circle-btn pressable hidden" type="button" title="Install">📲</button>
+        <button id="openSettingsBtn" class="ios-circle-btn pressable" type="button" title="Settings">⚙️</button>
       </div>
     </header>
 
     <main class="main-content">
-      <!-- COMPACT PROFILE CARD -->
-      <section class="glass-card profile-strip">
-        <div class="profile-left">
-          <div class="profile-avatar" id="meAvatar">K</div>
-          <div>
-            <div class="profile-caption" id="bentoAccountLabel"></div>
-            <div class="profile-name" id="meUsername">@user</div>
-          </div>
-        </div>
-        <button id="logoutBtn" class="pill-danger-btn springy" type="button"></button>
-      </section>
-
-      <!-- ANDROID BACKGROUND CALL PERMISSION PROMPT (shown only inside APK when needed) -->
+      <!-- ANDROID BACKGROUND PERMISSION PROMPT (APK only) -->
       <section id="bgPermBanner" class="glass-card perm-banner hidden">
         <div class="perm-text">
           <strong id="permTitle"></strong>
           <small id="permDesc"></small>
         </div>
-        <button id="grantBgPermBtn" class="btn-sm add springy" type="button"></button>
+        <button id="grantBgPermBtn" class="btn-sm add pressable" type="button"></button>
       </section>
 
-      <!-- CALL NOTICE BANNER (e.g. "user" might be busy) -->
+      <!-- WEBSITE APK DOWNLOAD CARD (Browser only) -->
+      <a id="homeApkDownload" class="glass-card apk-download-card pressable hidden" href="/download/apk" download="KBKS-PK.apk">
+        <div class="apk-dl-left">
+          <span class="apk-dl-badge">APK</span>
+          <div>
+            <strong id="homeApkTitle">Download KBKS PK Android App</strong>
+            <small id="homeApkMeta">Latest v0.1 • Install on Phone</small>
+          </div>
+        </div>
+        <span class="apk-dl-arrow">⬇</span>
+      </a>
+
+      <!-- CALL NOTICE BANNER ("user" might be busy) -->
       <section id="callNoticeBanner" class="glass-card notice-banner hidden" role="status">
         <span id="callNoticeText"></span>
         <button id="dismissNoticeBtn" class="icon-clear" type="button" aria-label="Dismiss">✕</button>
       </section>
 
-      <!-- SEARCH FRIENDS -->
-      <section class="ios-section">
-        <div class="ios-section-head">
-          <h2 id="searchTitle"></h2>
-          <span id="searchSub" class="panel-sub"></span>
+      <!-- LEFT TAB: HISTORY -->
+      <section id="historyTabPanel" class="tab-panel hidden">
+        <div class="large-title-row">
+          <h1 class="ios-large-title" id="historyLargeTitle">History</h1>
+          <div class="history-head-actions">
+            <div class="segmented mini" id="historyFilterSwitch">
+              <button type="button" class="active" data-hist-filter="all" id="histFilterAll">All</button>
+              <button type="button" data-hist-filter="missed" id="histFilterMissed">Missed</button>
+            </div>
+            <button id="clearHistoryBtn" class="link-btn danger-link pressable" type="button">Clear</button>
+          </div>
         </div>
+
+        <div class="ios-search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="historySearchInput" type="search" autocomplete="off" />
+        </div>
+
+        <div id="historyList" class="ios-grouped-list"></div>
+      </section>
+
+      <!-- RIGHT TAB: FRIENDS -->
+      <section id="friendsTabPanel" class="tab-panel">
+        <div class="large-title-row">
+          <h1 class="ios-large-title" id="friendsLargeTitle">Friends</h1>
+          <div class="profile-chip">
+            <div class="profile-chip-avatar" id="meAvatar">K</div>
+            <span id="meUsername">@user</span>
+          </div>
+        </div>
+
+        <!-- SEARCH BAR (searches friends + new users) -->
         <div class="ios-search-wrap">
           <span class="search-icon" aria-hidden="true">🔍</span>
           <input id="searchInput" type="search" autocomplete="off" />
           <button id="searchClearBtn" class="icon-clear hidden" type="button" aria-label="Clear">✕</button>
         </div>
         <div id="searchResults" class="ios-grouped-list hidden"></div>
-      </section>
 
-      <!-- INCOMING REQUESTS -->
-      <section id="incomingSection" class="ios-section hidden">
-        <div class="ios-section-head">
-          <h2><span id="incomingTitle"></span> <span id="incomingBadge" class="count-badge">0</span></h2>
-        </div>
-        <div id="incomingList" class="ios-grouped-list"></div>
-      </section>
+        <!-- INCOMING REQUESTS -->
+        <section id="incomingSection" class="ios-section hidden">
+          <div class="ios-section-head">
+            <h2><span id="incomingTitle"></span> <span id="incomingBadge" class="count-badge">0</span></h2>
+          </div>
+          <div id="incomingList" class="ios-grouped-list"></div>
+        </section>
 
-      <!-- FRIENDS LIST -->
-      <section class="ios-section">
-        <div class="ios-section-head">
-          <h2><span id="friendsTitle"></span> <span id="friendsBadge" class="count-badge muted">0</span></h2>
-          <button id="refreshBtn" class="link-btn springy" type="button"></button>
-        </div>
-        <div id="friendsList" class="ios-grouped-list"></div>
-      </section>
+        <!-- FRIENDS LIST (Expandable Contacts) -->
+        <section class="ios-section">
+          <div class="ios-section-head">
+            <h2><span id="friendsTitle"></span> <span id="friendsBadge" class="count-badge muted">0</span></h2>
+            <button id="refreshBtn" class="link-btn pressable" type="button"></button>
+          </div>
+          <div id="friendsList" class="ios-grouped-list"></div>
+        </section>
 
-      <!-- OUTGOING REQUESTS -->
-      <section id="outgoingSection" class="ios-section hidden">
-        <div class="ios-section-head">
-          <h2 id="outgoingTitle"></h2>
-        </div>
-        <div id="outgoingList" class="ios-grouped-list"></div>
+        <!-- OUTGOING REQUESTS -->
+        <section id="outgoingSection" class="ios-section hidden">
+          <div class="ios-section-head">
+            <h2 id="outgoingTitle"></h2>
+          </div>
+          <div id="outgoingList" class="ios-grouped-list"></div>
+        </section>
       </section>
     </main>
+
+    <!-- BOTTOM TAB BAR (Left: History, Right: Friends — matches reference image!) -->
+    <nav class="ios-tabbar" role="tablist" aria-label="Primary Tabs">
+      <button id="tabHistoryBtn" class="tabbar-item pressable" type="button" role="tab" aria-selected="false">
+        <span class="tabbar-icon">📞</span>
+        <span class="tabbar-label" id="navHistoryLabel">History</span>
+      </button>
+      <button id="tabFriendsBtn" class="tabbar-item active pressable" type="button" role="tab" aria-selected="true">
+        <span class="tabbar-icon">👤</span>
+        <span class="tabbar-label" id="navFriendsLabel">Friends</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- SETTINGS SHEET (Theme, Language, Ringtone, Permissions, About) -->
+  <!-- SETTINGS SHEET -->
   <div id="settingsModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
     <section class="glass-card sheet-card">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <h2 id="settingsHeading"></h2>
-        <button id="closeSettingsBtn" class="ios-circle-btn springy" type="button">✕</button>
+        <button id="closeSettingsBtn" class="ios-circle-btn pressable" type="button">✕</button>
+      </div>
+
+      <!-- ACCOUNT -->
+      <div class="sheet-block">
+        <div class="ios-grouped-list account-sheet-row">
+          <div class="account-info-pad">
+            <span class="about-k" id="bentoAccountLabel"></span>
+            <strong id="settingsAccountName">@user</strong>
+          </div>
+          <button id="logoutBtn" class="pill-danger-btn pressable" type="button"></button>
+        </div>
       </div>
 
       <!-- THEME -->
@@ -206,7 +267,7 @@
         <div class="sheet-block-title" id="ringtoneSectionTitle"></div>
         <div id="ringtoneList" class="ios-grouped-list"></div>
 
-        <label class="custom-ring-upload springy">
+        <label class="custom-ring-upload pressable">
           <input id="customRingtoneInput" type="file" accept="audio/*" hidden />
           <span id="customRingtoneBtnLabel"></span>
         </label>
@@ -216,10 +277,18 @@
       <!-- ANDROID BACKGROUND PERMISSIONS -->
       <div id="settingsPermBlock" class="sheet-block hidden">
         <div class="sheet-block-title" id="settingsPermTitle"></div>
-        <button id="settingsBgPermBtn" class="custom-ring-upload springy" type="button"></button>
+        <button id="settingsBgPermBtn" class="custom-ring-upload pressable" type="button"></button>
       </div>
 
-      <!-- ABOUT SECTION (#2) -->
+      <!-- WEBSITE APK DOWNLOAD INSIDE SETTINGS -->
+      <div id="settingsApkBlock" class="sheet-block hidden">
+        <div class="sheet-block-title">Android App</div>
+        <a id="settingsApkLink" class="custom-ring-upload pressable" href="/download/apk" download="KBKS-PK.apk">
+          <span id="settingsApkLabel">⬇ Download Latest KBKS-PK.apk (v0.1)</span>
+        </a>
+      </div>
+
+      <!-- ABOUT SECTION -->
       <div class="sheet-block">
         <div class="sheet-block-title" id="aboutSectionTitle"></div>
         <div class="ios-grouped-list about-list">
@@ -244,13 +313,13 @@
     </section>
   </div>
 
-  <!-- NICKNAME EDIT MODAL (#5) -->
+  <!-- NICKNAME EDIT MODAL -->
   <div id="nicknameModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
     <section class="glass-card sheet-card compact">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <h2 id="nicknameModalTitle"></h2>
-        <button id="closeNicknameBtn" class="ios-circle-btn springy" type="button">✕</button>
+        <button id="closeNicknameBtn" class="ios-circle-btn pressable" type="button">✕</button>
       </div>
       <form id="nicknameForm" class="auth-form">
         <label class="field">
@@ -258,10 +327,25 @@
           <input id="nicknameInput" type="text" maxlength="32" />
         </label>
         <div class="nick-actions">
-          <button id="clearNicknameBtn" class="btn-sm reject springy" type="button"></button>
-          <button id="saveNicknameBtn" class="ios-primary-btn springy" type="submit"></button>
+          <button id="clearNicknameBtn" class="btn-sm reject pressable" type="button"></button>
+          <button id="saveNicknameBtn" class="ios-primary-btn pressable" type="submit"></button>
         </div>
       </form>
+    </section>
+  </div>
+
+  <!-- ADD FRIENDS TO CONFERENCE CALL MODAL -->
+  <div id="addToCallModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+    <section class="glass-card sheet-card compact">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="addToCallTitle">Add People to Call</h2>
+          <small id="addToCallLimit" class="panel-sub"></small>
+        </div>
+        <button id="closeAddToCallBtn" class="ios-circle-btn pressable" type="button">✕</button>
+      </div>
+      <div id="addToCallList" class="ios-grouped-list"></div>
     </section>
   </div>
 
@@ -274,11 +358,11 @@
       <p id="incomingCallerSub" class="caller-sub"></p>
       <p id="incomingCountdown" class="ring-countdown">00:45</p>
       <div class="ring-actions">
-        <button id="declineCallBtn" class="round-asset-btn springy" type="button">
+        <button id="declineCallBtn" class="round-asset-btn pressable" type="button">
           <img src="/assets/icons/call-end.png" alt="Decline" />
           <small id="lblDecline"></small>
         </button>
-        <button id="acceptCallBtn" class="round-asset-btn springy" type="button">
+        <button id="acceptCallBtn" class="round-asset-btn pressable" type="button">
           <img src="/assets/icons/call-pick.png" alt="Accept" />
           <small id="lblAccept"></small>
         </button>
@@ -286,19 +370,25 @@
     </div>
   </section>
 
-  <!-- ACTIVE CALL OVERLAY -->
+  <!-- ACTIVE CALL OVERLAY (1-on-1 & Conference Audio 10 / Video 9) -->
   <section id="activeCallOverlay" class="active-call hidden" aria-modal="true" role="dialog">
     <div class="call-stage">
-      <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
-      <canvas id="remoteFreezeCanvas" class="remote-freeze-canvas hidden"></canvas>
+      <!-- Dynamic Multi-Peer Video Grid (1-on-1 OR up to 9 total video users!) -->
+      <div id="remoteVideoGrid" class="remote-video-grid" data-count="1"></div>
 
+      <!-- Audio Stage (1-on-1 OR up to 10 total audio users!) -->
       <div id="voiceStage" class="voice-stage hidden">
         <div class="pulse-avatar big" id="activePeerAvatar">K</div>
         <h2 id="activePeerName">@friend</h2>
         <p id="activeCallState" class="call-state-text"></p>
         <p id="callTimer" class="call-timer">00:00</p>
+        <div id="audioParticipantsGrid" class="audio-participants-grid hidden"></div>
       </div>
 
+      <!-- Hidden container for conference remote audio elements -->
+      <div id="audioStreamPool" class="hidden" aria-hidden="true"></div>
+
+      <!-- Glowing Hold Banner -->
       <div id="peerHoldBanner" class="peer-hold-banner hidden" role="status" aria-live="assertive">
         <span class="hold-glow-dot"></span>
         <span id="peerHoldText">YOUR FRIEND HAS PUT YOUR CALL ON HOLD</span>
@@ -310,11 +400,13 @@
           <span id="hudStatus">Connecting...</span>
         </div>
         <div class="hud-right">
+          <span id="confCountBadge" class="conf-badge hidden">2</span>
           <span id="recBadge" class="rec-badge hidden">● REC <span id="recTimer">00:00</span></span>
           <span id="hudTimer" class="hud-timer">00:00</span>
         </div>
       </div>
 
+      <!-- Self PiP (compact corner preview, smaller during multi-user conference!) -->
       <div id="localVideoWrap" class="local-video-wrap">
         <video id="localVideo" class="local-video mirrored" autoplay muted playsinline></video>
         <canvas id="localFreezeCanvas" class="local-freeze-canvas hidden"></canvas>
@@ -323,37 +415,42 @@
 
     <div class="ios-call-dock-wrap">
       <div id="callDock" class="glass-dock call-controls audio-dock">
-        <button id="toggleMicBtn" class="skeuo-ctrl-btn springy" type="button">
+        <button id="toggleMicBtn" class="skeuo-ctrl-btn pressable" type="button">
           <img id="micCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/mic-on.png" alt="Mic" />
           <span class="ctrl-label" id="lblMicCtrl"></span>
         </button>
 
-        <button id="toggleCamBtn" class="skeuo-ctrl-btn springy" type="button">
+        <button id="toggleCamBtn" class="skeuo-ctrl-btn pressable" type="button">
           <img id="camCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/cam-on.png" alt="Camera" />
           <span class="ctrl-label" id="lblCamCtrl"></span>
         </button>
 
-        <button id="flipCamBtn" class="skeuo-ctrl-btn springy" type="button">
+        <button id="flipCamBtn" class="skeuo-ctrl-btn pressable" type="button">
           <span class="ctrl-emoji">🔄</span>
           <span class="ctrl-label" id="lblFlipCtrl"></span>
         </button>
 
-        <button id="toggleSpeakerBtn" class="skeuo-ctrl-btn springy" type="button">
+        <button id="toggleSpeakerBtn" class="skeuo-ctrl-btn pressable" type="button">
           <img id="speakerCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/speaker-off.png" alt="Speaker" />
           <span class="ctrl-label" id="lblSpeakerCtrl"></span>
         </button>
 
-        <button id="toggleHoldBtn" class="skeuo-ctrl-btn springy" type="button">
+        <button id="toggleHoldBtn" class="skeuo-ctrl-btn pressable" type="button">
           <img id="holdCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/hold.png" alt="Hold" />
           <span class="ctrl-label" id="lblHoldCtrl"></span>
         </button>
 
-        <button id="recordCallBtn" class="skeuo-ctrl-btn springy" type="button">
+        <button id="addToCallBtn" class="skeuo-ctrl-btn pressable" type="button">
+          <img id="addToCallIcon" class="theme-icon ctrl-img" src="/assets/icons/add-contact.png" alt="Add" />
+          <span class="ctrl-label" id="lblAddCallCtrl"></span>
+        </button>
+
+        <button id="recordCallBtn" class="skeuo-ctrl-btn pressable" type="button">
           <img id="recordCtrlIcon" class="theme-icon ctrl-img" src="/assets/icons/audio-call-record.png" alt="Record" />
           <span class="ctrl-label" id="lblRecordCtrl"></span>
         </button>
 
-        <button id="hangupBtn" class="skeuo-ctrl-btn hangup springy" type="button">
+        <button id="hangupBtn" class="skeuo-ctrl-btn hangup pressable" type="button">
           <img class="ctrl-img-raw" src="/assets/icons/call-end.png" alt="End" />
           <span class="ctrl-label" id="lblEndCtrl"></span>
         </button>
@@ -384,6 +481,6 @@
     })();
   </script>
   <script src="/vendor/lame.min.js"></script>
-  <script src="/app.js?v=5"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'kbks-pk-v5';
-const APP_SHELL = ['/', '/index.html', '/styles.css?v=4', '/app.js?v=5', '/manifest.json'];
+const CACHE_NAME = 'kbks-pk-v6';
+const APP_SHELL = ['/', '/index.html', '/styles.css?v=6', '/app.js?v=6', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,7 +19,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname === '/ws') {
+  if (
+    event.request.method !== 'GET' ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/download/') ||
+    url.pathname === '/ws'
+  ) {
     return;
   }
   event.respondWith(
