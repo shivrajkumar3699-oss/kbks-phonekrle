@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
 </head>
 <body>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -346,6 +346,44 @@
     </section>
   </div>
 
+  <!-- MYTUNES INSTAGRAM-STYLE SONG TRIMMER MODAL -->
+  <div id="myTuneTrimmerModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+    <section class="glass-card sheet-card trimmer-card">
+      <div class="sheet-handle"></div>
+      <div class="trim-top-bar">
+        <button id="closeMyTuneTrimmerBtn" class="ios-circle-btn pressable" type="button" aria-label="Close">✕</button>
+        <div class="trim-title-col">
+          <strong id="trimSongTitle">MyTune</strong>
+          <small id="trimWindowText">00:00 – 00:45 • 45s</small>
+        </div>
+        <button id="confirmMyTuneTrimBtn" class="trim-tick-btn pressable" type="button" aria-label="Confirm">✔</button>
+      </div>
+
+      <div class="trim-badge-strip">
+        <img class="trim-ref-pill" src="/assets/icons/song-adjust.png" alt="Adjust Song" />
+        <span id="trimDragHint" class="trim-drag-hint"></span>
+      </div>
+
+      <div id="trimWaveStage" class="trim-wave-stage">
+        <div id="trimWaveTrack" class="trim-wave-track"></div>
+        <div id="trimSelectorBox" class="trim-selector-box">
+          <div id="trimPlayProgress" class="trim-play-progress"></div>
+        </div>
+      </div>
+
+      <div class="trim-scrubber-row">
+        <span id="trimStartLabel" class="trim-time-pill">00:00</span>
+        <input id="trimStartRange" class="trim-range-slider" type="range" min="0" max="0" step="0.5" value="0" />
+        <span id="trimEndLabel" class="trim-time-pill">00:45</span>
+      </div>
+
+      <div class="trim-footer-row">
+        <button id="trimPlayToggleBtn" class="ios-primary-btn trim-play-btn pressable" type="button">▶ Play Selection</button>
+        <span id="trimTotalLabel" class="trim-total-text">00:00</span>
+      </div>
+    </section>
+  </div>
+
   <!-- ADD FRIENDS TO CONFERENCE CALL MODAL -->
   <div id="addToCallModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
     <section class="glass-card sheet-card compact">
@@ -498,6 +536,6 @@
     })();
   </script>
   <script src="/vendor/lame.min.js"></script>
-  <script src="/app.js?v=7"></script>
+  <script src="/app.js?v=8"></script>
 </body>
 </html>

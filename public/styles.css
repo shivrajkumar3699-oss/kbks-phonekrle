@@ -1524,6 +1524,214 @@ html, body {
 .ctrl-emoji { font-size: 1.15rem; line-height: 22px; }
 .ctrl-label { font-size: 0.65rem; font-weight: 700; white-space: nowrap; }
 
+/* MyTunes Adjust Pill Button & Instagram-Style Song Trimmer */
+.mytune-adjust-btn {
+  border: 0.5px solid var(--border-glass);
+  background: #0a0a0c;
+  border-radius: 999px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.mytune-adjust-img {
+  height: 15px;
+  width: auto;
+  border-radius: 6px;
+  display: block;
+}
+
+#myTuneTrimmerModal {
+  z-index: 235;
+}
+
+.trimmer-card {
+  max-height: 82dvh;
+}
+
+.trim-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.trim-title-col {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trim-title-col strong {
+  font-size: 1rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trim-title-col small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.trim-tick-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #ffd60a 0%, #ff2d55 55%, #7c3aed 100%);
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px rgba(255, 45, 85, 0.45);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.trim-badge-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.trim-ref-pill {
+  height: 22px;
+  width: auto;
+  border-radius: 7px;
+  border: 0.5px solid rgba(255, 255, 255, 0.22);
+}
+
+.trim-drag-hint {
+  font-size: 0.75rem;
+  color: var(--label-2);
+}
+
+.trim-wave-stage {
+  position: relative;
+  height: 82px;
+  border-radius: 20px;
+  background: #07070a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  margin-bottom: 14px;
+}
+
+.trim-wave-stage:active { cursor: grabbing; }
+
+.trim-wave-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  will-change: transform;
+  z-index: 2;
+}
+
+.trim-bar {
+  width: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+  flex-shrink: 0;
+  transition: background-color 120ms ease;
+}
+
+.trim-bar.in-window {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.trim-bar.played {
+  background: #ffd60a;
+}
+
+.trim-selector-box {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  border-radius: 14px;
+  padding: 3px;
+  background: linear-gradient(90deg, #ffd60a 0%, #ff7a00 32%, #ff2d55 68%, #8b5cf6 100%);
+  box-shadow: 0 0 22px rgba(255, 45, 85, 0.35);
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.trim-selector-box::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 11px;
+  background: rgba(14, 14, 20, 0.86);
+}
+
+.trim-play-progress {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(255, 214, 10, 0.38), rgba(255, 45, 85, 0.35));
+}
+
+.trim-scrubber-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.trim-time-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+}
+
+.trim-range-slider {
+  flex: 1;
+  accent-color: #ff2d55;
+  height: 6px;
+}
+
+.trim-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trim-play-btn {
+  flex: 1;
+  padding: 11px 16px;
+  font-size: 0.92rem;
+}
+
+.trim-total-text {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pressable,
   .friend-expand-wrap,

@@ -380,7 +380,8 @@ async function run() {
       '/assets/icons/speaker-on.png',
       '/assets/icons/speaker-off.png',
       '/assets/icons/add-contact.png',
-      '/assets/icons/edit-nickname.png'
+      '/assets/icons/edit-nickname.png',
+      '/assets/icons/song-adjust.png'
     ];
     for (const asset of requiredAssets) {
       const r = await fetch(`${baseUrl}${asset}`);

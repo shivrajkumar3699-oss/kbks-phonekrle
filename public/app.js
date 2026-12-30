@@ -155,7 +155,11 @@
       removeBtn: 'Remove',
       addToCallSearchPlaceholder: 'Search saved friend or username...',
       savedFriendsHeader: 'Saved Friends',
-      otherUsersHeader: 'Find New Users'
+      otherUsersHeader: 'Find New Users',
+      adjustBtn: 'Adjust',
+      trimDragHint: 'Drag waveform or slide to pick up to 45s best part',
+      trimPlay: '▶ Play Part',
+      trimPause: '❚❚ Pause'
     },
     hi: {
       authIntro: 'बिना सिम के सिर्फ़ इंटरनेट / Wi-Fi से HD वॉइस और वीडियो कॉल करें।',
@@ -293,7 +297,11 @@
       removeBtn: 'हटाएं',
       addToCallSearchPlaceholder: 'दोस्त या नया यूज़रनेम खोजें...',
       savedFriendsHeader: 'सेव किए गए दोस्त',
-      otherUsersHeader: 'अन्य यूज़र्स'
+      otherUsersHeader: 'अन्य यूज़र्स',
+      adjustBtn: 'एडजस्ट',
+      trimDragHint: 'गाने का 45 सेकंड का पसंदीदा हिस्सा चुनने के लिए स्लाइड करें',
+      trimPlay: '▶ हिस्सा सुनें',
+      trimPause: '❚❚ रोकें'
     },
     hinglish: {
       authIntro: 'Bina SIM ke sirf Internet / Wi-Fi par HD Voice & Video Call. Account banayein ya login karein.',
@@ -431,7 +439,11 @@
       removeBtn: 'Remove',
       addToCallSearchPlaceholder: 'Saved friend ya username search karein...',
       savedFriendsHeader: 'Saved Friends',
-      otherUsersHeader: 'Naye Users'
+      otherUsersHeader: 'Naye Users',
+      adjustBtn: 'Adjust',
+      trimDragHint: 'Song ka 45s tak ka best part chunne ke liye slide karein',
+      trimPlay: '▶ Suno',
+      trimPause: '❚❚ Pause'
     }
   };
 
@@ -516,6 +528,21 @@
     myTuneStatusCard: document.getElementById('myTuneStatusCard'),
     myTuneInput: document.getElementById('myTuneInput'),
     myTuneBtnLabel: document.getElementById('myTuneBtnLabel'),
+    myTuneTrimmerModal: document.getElementById('myTuneTrimmerModal'),
+    closeMyTuneTrimmerBtn: document.getElementById('closeMyTuneTrimmerBtn'),
+    confirmMyTuneTrimBtn: document.getElementById('confirmMyTuneTrimBtn'),
+    trimSongTitle: document.getElementById('trimSongTitle'),
+    trimWindowText: document.getElementById('trimWindowText'),
+    trimDragHint: document.getElementById('trimDragHint'),
+    trimWaveStage: document.getElementById('trimWaveStage'),
+    trimWaveTrack: document.getElementById('trimWaveTrack'),
+    trimSelectorBox: document.getElementById('trimSelectorBox'),
+    trimPlayProgress: document.getElementById('trimPlayProgress'),
+    trimStartLabel: document.getElementById('trimStartLabel'),
+    trimStartRange: document.getElementById('trimStartRange'),
+    trimEndLabel: document.getElementById('trimEndLabel'),
+    trimPlayToggleBtn: document.getElementById('trimPlayToggleBtn'),
+    trimTotalLabel: document.getElementById('trimTotalLabel'),
     settingsPermBlock: document.getElementById('settingsPermBlock'),
     settingsPermTitle: document.getElementById('settingsPermTitle'),
     settingsBgPermBtn: document.getElementById('settingsBgPermBtn'),
@@ -663,6 +690,7 @@
   let ringbackAudioEl = null;
   let ringbackBlobUrl = null;
   let ringbackCustomApplied = false;
+  let trimSession = null;
   let previewAudioEl = null;
   let previewingId = null;
   let fallbackRingInterval = null;
@@ -981,6 +1009,7 @@
     els.myTuneSectionTitle.textContent = t('myTuneSection');
     els.myTuneHint.textContent = t('myTuneHint');
     els.myTuneBtnLabel.textContent = t('uploadMyTune');
+    els.trimDragHint.textContent = t('trimDragHint');
     els.addToCallSearchInput.placeholder = t('addToCallSearchPlaceholder');
     els.settingsPermTitle.textContent = t('settingsPermTitle');
     els.settingsBgPermBtn.textContent = t('settingsPermBtn');
@@ -1103,16 +1132,33 @@
     throw new Error(t('myTuneTooLarge'));
   }
 
-  async function saveMyTuneToDevice(record) {
+  async function saveMyTuneToDevice(record, rawRecord = undefined) {
     const db = await openRingtoneDb();
     await new Promise((resolve, reject) => {
       const tx = db.transaction('files', 'readwrite');
-      if (record) tx.objectStore('files').put(record, 'mytune');
-      else tx.objectStore('files').delete('mytune');
+      const store = tx.objectStore('files');
+      if (record) store.put(record, 'mytune');
+      else {
+        store.delete('mytune');
+        store.delete('mytune_raw');
+      }
+      if (rawRecord) store.put(rawRecord, 'mytune_raw');
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error);
     });
     db.close();
+  }
+
+  async function loadMyTuneRawFromDevice() {
+    const db = await openRingtoneDb();
+    const record = await new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readonly');
+      const req = tx.objectStore('files').get('mytune_raw');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return record;
   }
 
   async function loadMyTuneFromDevice() {
@@ -1131,6 +1177,9 @@
           name: record.name,
           mimeType: record.mimeType || 'audio/mpeg',
           relayBase64: record.relayBase64,
+          startSec: Number(record.startSec) || 0,
+          clipDuration: Number(record.clipDuration) || 0,
+          totalDuration: Number(record.totalDuration) || 0,
           blobUrl: URL.createObjectURL(record.blob)
         };
       } else {
@@ -1152,13 +1201,20 @@
       return;
     }
     const isPlaying = previewingId === 'mytune';
+    const hasWindow = myTuneMeta.totalDuration > 0 && myTuneMeta.clipDuration > 0;
+    const rangeTxt = hasWindow
+      ? `${formatDuration(Math.round(myTuneMeta.startSec))}–${formatDuration(Math.round(myTuneMeta.startSec + myTuneMeta.clipDuration))} • ${t('myTuneActive')}`
+      : t('myTuneActive');
     els.myTuneStatusCard.innerHTML = `
       <div class="mytune-row">
         <div class="mytune-name-wrap">
           <span class="mytune-name">🎵 ${escapeHtml(myTuneMeta.name)}</span>
-          <span class="mytune-sub">${escapeHtml(t('myTuneActive'))}</span>
+          <span class="mytune-sub">${escapeHtml(rangeTxt)}</span>
         </div>
         <div class="mytune-actions">
+          <button type="button" class="mytune-adjust-btn pressable" data-adjust-mytune="1" title="${escapeHtml(t('adjustBtn'))}">
+            <img class="mytune-adjust-img" src="/assets/icons/song-adjust.png" alt="Adjust" />
+          </button>
           <button type="button" class="ring-preview-btn pressable" data-preview-mytune="1">
             ${isPlaying ? t('stop') : t('preview')}
           </button>
@@ -1167,6 +1223,220 @@
           </button>
         </div>
       </div>`;
+  }
+
+  // --- MyTunes Instagram-Style Trimmer ---
+  async function encodeMyTuneSlice(decoded, startSec, clipDuration, cleanName) {
+    const sampleRate = decoded.sampleRate || 44100;
+    const startSample = Math.max(0, Math.floor(startSec * sampleRate));
+    const maxLen = Math.min(decoded.length - startSample, Math.floor(clipDuration * sampleRate));
+    const ch0 = decoded.getChannelData(0);
+    const ch1 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : null;
+    const pcm = new Int16Array(Math.max(0, maxLen));
+    for (let i = 0; i < pcm.length; i++) {
+      const idx = startSample + i;
+      const val = ch1 ? (ch0[idx] + ch1[idx]) * 0.5 : ch0[idx];
+      const clamped = Math.max(-1, Math.min(1, val));
+      pcm[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+    }
+    const encoder = new window.lamejs.Mp3Encoder(1, sampleRate, 64);
+    const chunks = [];
+    for (let i = 0; i < pcm.length; i += 1152) {
+      const buf = encoder.encodeBuffer(pcm.subarray(i, i + 1152));
+      if (buf.length > 0) chunks.push(buf);
+    }
+    const end = encoder.flush();
+    if (end.length > 0) chunks.push(end);
+    const mp3Blob = new Blob(chunks, { type: 'audio/mpeg' });
+    const b64 = await blobToBase64(mp3Blob);
+    if (!b64 || b64.length > 1700000) throw new Error(t('myTuneTooLarge'));
+    return {
+      name: cleanName,
+      mimeType: 'audio/mpeg',
+      relayBase64: b64,
+      blob: mp3Blob,
+      startSec,
+      clipDuration,
+      totalDuration: decoded.duration
+    };
+  }
+
+  function closeMyTuneTrimmer() {
+    if (trimSession) {
+      cancelAnimationFrame(trimSession.rafId);
+      if (trimSession.previewEl) {
+        trimSession.previewEl.pause();
+        trimSession.previewEl.src = '';
+      }
+      if (trimSession.blobUrl) URL.revokeObjectURL(trimSession.blobUrl);
+      trimSession = null;
+    }
+    els.myTuneTrimmerModal.classList.add('hidden');
+  }
+
+  function updateTrimmerGeometryAndLabels() {
+    if (!trimSession) return;
+    const { startSec, clipDuration, totalDuration, barEls, boxLeft, boxW, pixelsPerSec } = trimSession;
+    const endSec = Math.min(totalDuration, startSec + clipDuration);
+
+    els.trimWindowText.textContent = `${formatDuration(Math.round(startSec))} – ${formatDuration(Math.round(endSec))} • ${Math.round(endSec - startSec)}s`;
+    els.trimStartLabel.textContent = formatDuration(Math.round(startSec));
+    els.trimEndLabel.textContent = formatDuration(Math.round(endSec));
+    els.trimTotalLabel.textContent = formatDuration(Math.round(totalDuration));
+    els.trimStartRange.value = String(startSec);
+
+    const offsetPx = boxLeft - startSec * pixelsPerSec;
+    els.trimWaveTrack.style.transform = `translate3d(${offsetPx.toFixed(1)}px, 0, 0)`;
+
+    const totalBars = barEls.length;
+    barEls.forEach((bar, i) => {
+      const barTime = (i / Math.max(1, totalBars - 1)) * totalDuration;
+      const inWin = barTime >= startSec - 0.3 && barTime <= endSec + 0.3;
+      bar.classList.toggle('in-window', inWin);
+    });
+  }
+
+  function syncTrimmerPlaybackTick() {
+    if (!trimSession || !trimSession.previewEl || trimSession.previewEl.paused) return;
+    const { startSec, clipDuration, totalDuration, previewEl, barEls } = trimSession;
+    const endSec = Math.min(totalDuration, startSec + clipDuration);
+    if (previewEl.currentTime >= endSec || previewEl.currentTime < startSec - 0.25) {
+      previewEl.currentTime = startSec;
+    }
+    const pct = Math.max(0, Math.min(100, ((previewEl.currentTime - startSec) / Math.max(0.5, endSec - startSec)) * 100));
+    els.trimPlayProgress.style.width = `${pct.toFixed(1)}%`;
+
+    const totalBars = barEls.length;
+    barEls.forEach((bar, i) => {
+      const barTime = (i / Math.max(1, totalBars - 1)) * totalDuration;
+      bar.classList.toggle('played', barTime >= startSec && barTime <= previewEl.currentTime);
+    });
+    trimSession.rafId = requestAnimationFrame(syncTrimmerPlaybackTick);
+  }
+
+  function startTrimmerPreviewFromStart() {
+    if (!trimSession || !trimSession.previewEl) return;
+    try {
+      trimSession.previewEl.currentTime = trimSession.startSec;
+      trimSession.previewEl.play().then(() => {
+        els.trimPlayToggleBtn.textContent = t('trimPause');
+        cancelAnimationFrame(trimSession.rafId);
+        trimSession.rafId = requestAnimationFrame(syncTrimmerPlaybackTick);
+      }).catch(() => {});
+    } catch {}
+  }
+
+  function layoutTrimmerStage() {
+    if (!trimSession) return;
+    const stageW = els.trimWaveStage.clientWidth || 320;
+    const ratio = trimSession.totalDuration > 0 ? Math.min(1, trimSession.clipDuration / trimSession.totalDuration) : 1;
+    const boxW = Math.max(108, Math.min(Math.round(stageW * 0.56), Math.round(stageW * ratio * 1.8) || Math.round(stageW * 0.56)));
+    const boxLeft = Math.round((stageW - boxW) / 2);
+    const pixelsPerSec = boxW / Math.max(1, trimSession.clipDuration);
+
+    els.trimSelectorBox.style.left = `${boxLeft}px`;
+    els.trimSelectorBox.style.width = `${boxW}px`;
+
+    const barCount = trimSession.amplitudes.length;
+    const trackContentW = Math.max(boxW, Math.round(trimSession.totalDuration * pixelsPerSec));
+    const stepPx = trackContentW / Math.max(1, barCount);
+    const gapPx = Math.max(2, stepPx - 4);
+    els.trimWaveTrack.style.padding = '0';
+    els.trimWaveTrack.style.gap = `${gapPx.toFixed(2)}px`;
+    els.trimWaveTrack.querySelectorAll('.trim-bar').forEach((el) => {
+      el.style.width = `${Math.max(3, stepPx - gapPx).toFixed(2)}px`;
+    });
+
+    trimSession.boxW = boxW;
+    trimSession.boxLeft = boxLeft;
+    trimSession.pixelsPerSec = pixelsPerSec;
+    updateTrimmerGeometryAndLabels();
+  }
+
+  async function openMyTuneTrimmer(blob, rawName, initialStart = 0) {
+    stopPreviewRingtone();
+    closeMyTuneTrimmer();
+    const cleanName = String(rawName || 'MyTune').replace(/\.[^.]+$/, '') || 'MyTune';
+
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx || !window.lamejs) {
+      throw new Error('NO_TRIMMABLE_CODEC');
+    }
+
+    const decodeCtx = new Ctx();
+    let decoded;
+    try {
+      const arrayBuf = await blob.arrayBuffer();
+      decoded = await decodeCtx.decodeAudioData(arrayBuf.slice(0));
+    } finally {
+      await decodeCtx.close().catch(() => {});
+    }
+
+    const totalDuration = decoded.duration || 0;
+    if (totalDuration <= 0.2) throw new Error('NO_TRIMMABLE_CODEC');
+    const clipDuration = Math.min(45, totalDuration);
+    const maxStart = Math.max(0, totalDuration - clipDuration);
+    const startSec = Math.max(0, Math.min(maxStart, initialStart));
+
+    // Compute normalized waveform amplitudes across the whole track
+    const barCount = Math.max(48, Math.min(220, Math.round(totalDuration * 1.15)));
+    const ch = decoded.getChannelData(0);
+    const blockSize = Math.max(1, Math.floor(ch.length / barCount));
+    const amplitudes = [];
+    let globalMax = 0.01;
+    for (let i = 0; i < barCount; i++) {
+      let peak = 0;
+      const start = i * blockSize;
+      const end = Math.min(ch.length, start + blockSize);
+      for (let j = start; j < end; j += Math.max(1, Math.floor((end - start) / 40))) {
+        const v = Math.abs(ch[j]);
+        if (v > peak) peak = v;
+      }
+      if (peak > globalMax) globalMax = peak;
+      amplitudes.push(peak);
+    }
+
+    els.trimWaveTrack.innerHTML = amplitudes
+      .map((amp) => {
+        const hPct = Math.round(18 + (amp / globalMax) * 70);
+        return `<span class="trim-bar" style="height:${hPct}%"></span>`;
+      })
+      .join('');
+
+    const blobUrl = URL.createObjectURL(blob);
+    const previewEl = new Audio(blobUrl);
+
+    els.trimSongTitle.textContent = cleanName;
+    els.trimStartRange.min = '0';
+    els.trimStartRange.max = String(maxStart.toFixed(1));
+    els.trimStartRange.step = '0.5';
+    els.trimStartRange.disabled = maxStart <= 0.2;
+    els.trimPlayProgress.style.width = '0%';
+    els.trimPlayToggleBtn.textContent = t('trimPlay');
+
+    trimSession = {
+      name: cleanName,
+      rawBlob: blob,
+      blobUrl,
+      decoded,
+      totalDuration,
+      clipDuration,
+      maxStart,
+      startSec,
+      amplitudes,
+      barEls: [...els.trimWaveTrack.querySelectorAll('.trim-bar')],
+      boxW: 160,
+      boxLeft: 60,
+      pixelsPerSec: 4,
+      previewEl,
+      rafId: 0
+    };
+
+    els.myTuneTrimmerModal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      layoutTrimmerStage();
+      startTrimmerPreviewFromStart();
+    });
   }
 
   async function saveCustomRingtoneToDevice(file) {
@@ -1265,17 +1535,97 @@
   els.myTuneInput.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    showToast(t('myTunePreparing'), 2200);
+    e.target.value = '';
+    showToast(t('myTunePreparing'), 1800);
     try {
-      const prepared = await prepareMyTuneClipForDevice(file);
-      await saveMyTuneToDevice(prepared);
+      await openMyTuneTrimmer(file, file.name, 0);
+    } catch {
+      try {
+        const prepared = await prepareMyTuneClipForDevice(file);
+        await saveMyTuneToDevice(prepared, { name: prepared.name, blob: file });
+        await loadMyTuneFromDevice();
+        renderMyTuneCard();
+        showToast(t('myTuneSaved', prepared.name));
+      } catch (err) {
+        showToast(err?.message || t('myTuneTooLarge'));
+      }
+    }
+  });
+
+  // Trimmer drag, range slider, play/pause, close, and ✔ confirm
+  let trimDragging = false;
+  let trimDragStartX = 0;
+  let trimDragStartSec = 0;
+
+  els.trimWaveStage.addEventListener('pointerdown', (e) => {
+    if (!trimSession) return;
+    trimDragging = true;
+    trimDragStartX = e.clientX;
+    trimDragStartSec = trimSession.startSec;
+    els.trimWaveStage.setPointerCapture?.(e.pointerId);
+  });
+
+  els.trimWaveStage.addEventListener('pointermove', (e) => {
+    if (!trimDragging || !trimSession) return;
+    const dx = e.clientX - trimDragStartX;
+    const nextSec = Math.max(
+      0,
+      Math.min(trimSession.maxStart, trimDragStartSec - dx / Math.max(1, trimSession.pixelsPerSec))
+    );
+    trimSession.startSec = Math.round(nextSec * 2) / 2;
+    updateTrimmerGeometryAndLabels();
+  });
+
+  const endTrimDrag = () => {
+    if (!trimDragging) return;
+    trimDragging = false;
+    startTrimmerPreviewFromStart();
+  };
+  els.trimWaveStage.addEventListener('pointerup', endTrimDrag);
+  els.trimWaveStage.addEventListener('pointercancel', endTrimDrag);
+
+  els.trimStartRange.addEventListener('input', () => {
+    if (!trimSession) return;
+    trimSession.startSec = Number(els.trimStartRange.value) || 0;
+    updateTrimmerGeometryAndLabels();
+  });
+  els.trimStartRange.addEventListener('change', () => {
+    startTrimmerPreviewFromStart();
+  });
+
+  els.trimPlayToggleBtn.addEventListener('click', () => {
+    if (!trimSession || !trimSession.previewEl) return;
+    if (trimSession.previewEl.paused) {
+      startTrimmerPreviewFromStart();
+    } else {
+      trimSession.previewEl.pause();
+      cancelAnimationFrame(trimSession.rafId);
+      els.trimPlayToggleBtn.textContent = t('trimPlay');
+    }
+  });
+
+  els.closeMyTuneTrimmerBtn.addEventListener('click', closeMyTuneTrimmer);
+  els.myTuneTrimmerModal.addEventListener('click', (e) => {
+    if (e.target === els.myTuneTrimmerModal) closeMyTuneTrimmer();
+  });
+
+  els.confirmMyTuneTrimBtn.addEventListener('click', async () => {
+    if (!trimSession) return;
+    const s = trimSession;
+    els.confirmMyTuneTrimBtn.disabled = true;
+    showToast(t('myTunePreparing'), 1800);
+    try {
+      const prepared = await encodeMyTuneSlice(s.decoded, s.startSec, s.clipDuration, s.name);
+      await saveMyTuneToDevice(prepared, { name: s.name, blob: s.rawBlob });
+      closeMyTuneTrimmer();
       await loadMyTuneFromDevice();
       renderMyTuneCard();
       showToast(t('myTuneSaved', prepared.name));
     } catch (err) {
       showToast(err?.message || t('myTuneTooLarge'));
+    } finally {
+      els.confirmMyTuneTrimBtn.disabled = false;
     }
-    e.target.value = '';
   });
 
   els.openSettingsBtn.addEventListener('click', () => {
@@ -1808,6 +2158,23 @@
         previewAudioEl.play().catch(() => {});
         renderRingtoneList();
         renderMyTuneCard();
+      }
+      return;
+    }
+
+    const adjMyTune = e.target.closest('[data-adjust-mytune]');
+    if (adjMyTune && myTuneMeta) {
+      try {
+        const rawRec = await loadMyTuneRawFromDevice();
+        if (rawRec && rawRec.blob) {
+          await openMyTuneTrimmer(rawRec.blob, rawRec.name || myTuneMeta.name, myTuneMeta.startSec || 0);
+        } else {
+          const resp = await fetch(myTuneMeta.blobUrl);
+          const b = await resp.blob();
+          await openMyTuneTrimmer(b, myTuneMeta.name, myTuneMeta.startSec || 0);
+        }
+      } catch {
+        showToast(t('myTuneTooLarge'));
       }
       return;
     }
