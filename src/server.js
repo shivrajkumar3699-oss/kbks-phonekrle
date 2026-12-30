@@ -437,7 +437,7 @@ async function createAppServer(options = {}) {
     const stat = fs.statSync(apkPath);
     return res.json({
       available: true,
-      version: 'v0.1',
+      version: 'v0.2',
       filename: 'KBKS-PK.apk',
       sizeBytes: stat.size,
       url: '/download/apk'
