@@ -437,7 +437,7 @@ async function createAppServer(options = {}) {
     const stat = fs.statSync(apkPath);
     return res.json({
       available: true,
-      version: 'v0.3',
+      version: 'v0.3.1',
       filename: 'KBKS-PK.apk',
       sizeBytes: stat.size,
       url: '/download/apk'
@@ -953,6 +953,37 @@ async function createAppServer(options = {}) {
             fromUsername: currentUser.username,
             sdp: msg.sdp,
             candidate: msg.candidate
+          });
+          break;
+        }
+
+        case 'media-relay-start': {
+          if (activeCalls.get(userId) !== targetId && !sameRoom) break;
+          sendToUser(targetId, { type: 'media-relay-start', fromUserId: userId });
+          break;
+        }
+
+        case 'media-relay-audio': {
+          if (activeCalls.get(userId) !== targetId && !sameRoom) break;
+          const pcm8 = typeof msg.pcm8 === 'string' ? msg.pcm8 : '';
+          if (!pcm8 || pcm8.length > 24000) break;
+          sendToUser(targetId, {
+            type: 'media-relay-audio',
+            fromUserId: userId,
+            rate: Number(msg.rate) || 8000,
+            pcm8
+          });
+          break;
+        }
+
+        case 'media-relay-frame': {
+          if (activeCalls.get(userId) !== targetId && !sameRoom) break;
+          const jpg = typeof msg.jpg === 'string' ? msg.jpg : '';
+          if (!jpg || jpg.length > 90000) break;
+          sendToUser(targetId, {
+            type: 'media-relay-frame',
+            fromUserId: userId,
+            jpg
           });
           break;
         }

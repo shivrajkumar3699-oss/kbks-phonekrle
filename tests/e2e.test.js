@@ -379,7 +379,21 @@ async function run() {
     const chatDcOffer = await wsB.waitFor((m) => m.type === 'chat-rtc-offer');
     assert.strictEqual(chatDcOffer.fromUserId, userA.id);
 
-    // 15. Verify all ringtones (5 incoming + ring-ring ringback), custom icons, and lame.min.js are served with 200
+    // 15. WebSocket live media relay fallback check (zero server persistence)
+    wsA.send(JSON.stringify({ type: 'call-offer', toUserId: userB.id, callType: 'audio', sdp: { type: 'offer', sdp: 'v=0-relay' } }));
+    await wsB.waitFor((m) => m.type === 'incoming-call');
+    wsB.send(JSON.stringify({ type: 'call-answer', toUserId: userA.id, sdp: { type: 'answer', sdp: 'v=0-relay-ans' } }));
+    await wsA.waitFor((m) => m.type === 'call-answer');
+    wsA.send(JSON.stringify({ type: 'media-relay-start', toUserId: userB.id }));
+    const relayStarted = await wsB.waitFor((m) => m.type === 'media-relay-start');
+    assert.strictEqual(relayStarted.fromUserId, userA.id);
+    wsA.send(JSON.stringify({ type: 'media-relay-audio', toUserId: userB.id, rate: 8000, pcm8: 'AAAA' }));
+    const relayPcm = await wsB.waitFor((m) => m.type === 'media-relay-audio');
+    assert.strictEqual(relayPcm.pcm8, 'AAAA');
+    wsA.send(JSON.stringify({ type: 'call-end', toUserId: userB.id }));
+    await wsB.waitFor((m) => m.type === 'call-end');
+
+    // 16. Verify all ringtones (5 incoming + ring-ring ringback), custom icons, and lame.min.js are served with 200
     const requiredAssets = [
       '/vendor/lame.min.js',
       '/ringtones/ring-ring.mp3',
@@ -413,7 +427,7 @@ async function run() {
     const apkMeta = await jsonFetch(baseUrl, '/api/apk-info');
     assert.strictEqual(apkMeta.status, 200);
     assert.strictEqual(apkMeta.data.available, true);
-    assert.strictEqual(apkMeta.data.version, 'v0.3');
+    assert.strictEqual(apkMeta.data.version, 'v0.3.1');
     assert(apkMeta.data.sizeBytes > 1000000, 'Expected APK size > 1MB');
     const apkRes = await fetch(`${baseUrl}/download/apk`, { method: 'HEAD' });
     assert.strictEqual(apkRes.status, 200);

@@ -751,7 +751,15 @@
   let isAcceptingCall = false;
   const recentlyAcceptedFromIds = new Map();
   let autoAcceptFromUserId = null;
+  let autoAcceptKeepInGame = false;
+  let keepInGameActive = false;
   let autoAcceptExpireTimer = null;
+  const earlyIceByPeer = new Map();
+  let relayFallbackTimer = null;
+  let relayActive = false;
+  let relayStopFn = null;
+  let relayPlayCtx = null;
+  let relayPlayNextTime = 0;
   let micEnabled = true;
   let camEnabled = true;
   let speakerEnabled = false;
@@ -2683,6 +2691,27 @@
           await handleChatRtcIce(msg);
           break;
 
+        case 'media-relay-start':
+          if (callState) {
+            if (!relayActive) startMediaRelayFallback();
+            clearTimeout(outgoingRingTimer);
+            setCallUiStatus(t('connected'));
+            startCallTimer();
+          }
+          break;
+
+        case 'media-relay-audio':
+          if (callState && msg.pcm8) {
+            playRelayAudioPacket(msg.pcm8, msg.rate || 8000);
+          }
+          break;
+
+        case 'media-relay-frame':
+          if (callState && msg.jpg) {
+            renderRelayVideoFrame(msg.fromUserId, msg.jpg);
+          }
+          break;
+
         default:
           break;
       }
@@ -2722,9 +2751,11 @@
       const nativeAcceptId = window.KBKSAndroid?.consumePendingAcceptCallerId?.();
       if (nativeAcceptId && nativeAcceptId > 0) {
         autoAcceptFromUserId = Number(nativeAcceptId);
+        autoAcceptKeepInGame = Boolean(window.KBKSAndroid?.consumePendingKeepInGame?.());
         clearTimeout(autoAcceptExpireTimer);
         autoAcceptExpireTimer = setTimeout(() => {
           autoAcceptFromUserId = null;
+          autoAcceptKeepInGame = false;
         }, 12000);
       }
     } catch {}
@@ -2838,6 +2869,9 @@
       els.audioStreamPool.appendChild(audioEl);
     }
 
+    const bufferedEarly = earlyIceByPeer.get(Number(peerId)) || [];
+    earlyIceByPeer.delete(Number(peerId));
+
     const entry = {
       id: peerId,
       username: peerUsername,
@@ -2847,7 +2881,8 @@
       videoEl,
       canvasEl,
       audioEl,
-      pendingIce: [],
+      relayImgEl: null,
+      pendingIce: [...bufferedEarly],
       held: false
     };
     callState.peers.set(peerId, entry);
@@ -2965,6 +3000,8 @@
     const handleConnectedState = () => {
       clearTimeout(outgoingRingTimer);
       clearTimeout(entry.iceWatchTimer);
+      clearTimeout(relayFallbackTimer);
+      stopMediaRelayFallback();
       setCallUiStatus(t('connected'));
       startCallTimer();
     };
@@ -3028,6 +3065,11 @@
   function setCallUiStatus(text) {
     els.activeCallState.textContent = text;
     els.hudStatus.textContent = text;
+    if (keepInGameActive) {
+      try {
+        window.KBKSAndroid?.updateMiniCallStatus?.(text);
+      } catch {}
+    }
   }
 
   function formatDuration(sec) {
@@ -3044,7 +3086,199 @@
       const formatted = formatDuration(Math.floor((Date.now() - callStartedAt) / 1000));
       els.callTimer.textContent = formatted;
       els.hudTimer.textContent = formatted;
+      if (keepInGameActive) {
+        try {
+          window.KBKSAndroid?.updateMiniCallStatus?.(formatted);
+        } catch {}
+      }
     }, 1000);
+  }
+
+  // --- Built-In Live WebSocket Telephony Relay Fallback (Fixes Jio 5G Symmetric NAT) ---
+  function encodeMuLawSample(sample) {
+    const BIAS = 0x84;
+    const CLIP = 32635;
+    let sign = (sample >> 8) & 0x80;
+    if (sign !== 0) sample = -sample;
+    if (sample > CLIP) sample = CLIP;
+    sample += BIAS;
+    let exponent = 7;
+    for (let expMask = 0x4000; (sample & expMask) === 0 && exponent > 0; exponent--, expMask >>= 1) {}
+    const mantissa = (sample >> (exponent + 3)) & 0x0f;
+    return ~(sign | (exponent << 4) | mantissa) & 0xff;
+  }
+
+  function decodeMuLawByte(uVal) {
+    uVal = ~uVal & 0xff;
+    const sign = uVal & 0x80;
+    const exponent = (uVal >> 4) & 0x07;
+    const mantissa = uVal & 0x0f;
+    let sample = ((mantissa << 3) + 0x84) << exponent;
+    sample -= 0x84;
+    return sign !== 0 ? -sample : sample;
+  }
+
+  function scheduleMediaRelayFallback() {
+    clearTimeout(relayFallbackTimer);
+    relayFallbackTimer = setTimeout(() => {
+      if (!callState || callTimerInterval || relayActive) return;
+      const anyP2PConnected = [...callState.peers.values()].some(
+        (p) => p.pc && (p.pc.iceConnectionState === 'connected' || p.pc.iceConnectionState === 'completed' || p.pc.connectionState === 'connected')
+      );
+      if (!anyP2PConnected) {
+        startMediaRelayFallback();
+      }
+    }, 4500);
+  }
+
+  function startMediaRelayFallback() {
+    if (!callState || relayActive || !localStream) return;
+    relayActive = true;
+
+    // Mute raw WebRTC remote tracks while relay is driving playback so there is zero double audio
+    for (const p of callState.peers.values()) {
+      if (p.audioEl) p.audioEl.muted = true;
+      if (p.videoEl) p.videoEl.muted = true;
+      wsSend({ type: 'media-relay-start', toUserId: p.id });
+    }
+
+    clearTimeout(outgoingRingTimer);
+    setCallUiStatus(t('connected'));
+    startCallTimer();
+
+    let ctx = null;
+    let src = null;
+    let proc = null;
+    let videoTimer = null;
+
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        ctx = new Ctx();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        src = ctx.createMediaStreamSource(localStream);
+        proc = ctx.createScriptProcessor(2048, 1, 1);
+        const targetRate = 8000;
+        const step = Math.max(1, ctx.sampleRate / targetRate);
+
+        proc.onaudioprocess = (ev) => {
+          if (!relayActive || !callState || !micEnabled || isOnHold) return;
+          const input = ev.inputBuffer.getChannelData(0);
+          const outLen = Math.floor(input.length / step);
+          if (outLen <= 0) return;
+          const u8 = new Uint8Array(outLen);
+          for (let i = 0; i < outLen; i++) {
+            const f = Math.max(-1, Math.min(1, input[Math.floor(i * step)]));
+            const pcm16 = f < 0 ? Math.round(f * 32768) : Math.round(f * 32767);
+            u8[i] = encodeMuLawSample(pcm16);
+          }
+          let bin = '';
+          for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+          const b64 = btoa(bin);
+          for (const p of callState.peers.values()) {
+            wsSend({ type: 'media-relay-audio', toUserId: p.id, rate: targetRate, pcm8: b64 });
+          }
+        };
+
+        const zeroGain = ctx.createGain();
+        zeroGain.gain.value = 0;
+        src.connect(proc);
+        proc.connect(zeroGain);
+        zeroGain.connect(ctx.destination);
+      }
+    } catch {}
+
+    if (callState.callType === 'video' && !keepInGameActive) {
+      const capCanvas = document.createElement('canvas');
+      capCanvas.width = 200;
+      capCanvas.height = 150;
+      const capCtx = capCanvas.getContext('2d');
+      videoTimer = setInterval(() => {
+        if (!relayActive || !callState || !camEnabled || isOnHold || !els.localVideo.videoWidth) return;
+        try {
+          capCtx.drawImage(els.localVideo, 0, 0, 200, 150);
+          const jpg = capCanvas.toDataURL('image/jpeg', 0.42);
+          for (const p of callState.peers.values()) {
+            wsSend({ type: 'media-relay-frame', toUserId: p.id, jpg });
+          }
+        } catch {}
+      }, 220);
+    }
+
+    relayStopFn = () => {
+      if (videoTimer) clearInterval(videoTimer);
+      try { proc?.disconnect(); } catch {}
+      try { src?.disconnect(); } catch {}
+      try { ctx?.close(); } catch {}
+    };
+  }
+
+  function stopMediaRelayFallback() {
+    clearTimeout(relayFallbackTimer);
+    if (!relayActive) return;
+    relayActive = false;
+    if (relayStopFn) {
+      try { relayStopFn(); } catch {}
+      relayStopFn = null;
+    }
+    if (callState) {
+      for (const p of callState.peers.values()) {
+        if (p.audioEl) p.audioEl.muted = isOnHold;
+        if (p.videoEl) p.videoEl.muted = isOnHold;
+        if (p.relayImgEl) {
+          p.relayImgEl.remove();
+          p.relayImgEl = null;
+        }
+      }
+    }
+    if (relayPlayCtx) {
+      try { relayPlayCtx.close(); } catch {}
+      relayPlayCtx = null;
+    }
+    relayPlayNextTime = 0;
+  }
+
+  function playRelayAudioPacket(b64, rate) {
+    if (!callState || isOnHold) return;
+    if (!relayActive) {
+      // Peer activated relay — mirror playback cleanly
+      startMediaRelayFallback();
+    }
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!relayPlayCtx) relayPlayCtx = new Ctx();
+      if (relayPlayCtx.state === 'suspended') relayPlayCtx.resume().catch(() => {});
+
+      const bin = atob(b64);
+      const buf = relayPlayCtx.createBuffer(1, bin.length, rate || 8000);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < bin.length; i++) {
+        ch[i] = decodeMuLawByte(bin.charCodeAt(i)) / 32768;
+      }
+      const src = relayPlayCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(relayPlayCtx.destination);
+      const now = relayPlayCtx.currentTime;
+      if (relayPlayNextTime < now + 0.02 || relayPlayNextTime > now + 0.4) {
+        relayPlayNextTime = now + 0.05;
+      }
+      src.start(relayPlayNextTime);
+      relayPlayNextTime += buf.duration;
+    } catch {}
+  }
+
+  function renderRelayVideoFrame(fromUserId, jpg) {
+    if (!callState || callState.callType !== 'video') return;
+    const entry = callState.peers.get(Number(fromUserId)) || [...callState.peers.values()][0];
+    if (!entry?.tileEl || entry.held) return;
+    if (!entry.relayImgEl) {
+      const img = document.createElement('img');
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;';
+      entry.tileEl.appendChild(img);
+      entry.relayImgEl = img;
+    }
+    entry.relayImgEl.src = jpg;
   }
 
   async function acquireWakeLock() {
@@ -3345,9 +3579,11 @@
       });
     }
     if (autoAcceptFromUserId && Number(autoAcceptFromUserId) === Number(msg.fromUserId)) {
+      const keepGame = autoAcceptKeepInGame;
       autoAcceptFromUserId = null;
+      autoAcceptKeepInGame = false;
       clearTimeout(autoAcceptExpireTimer);
-      acceptPendingOfferNow();
+      acceptPendingOfferNow(keepGame);
       return;
     }
 
@@ -3410,9 +3646,10 @@
     }, 1000);
   }
 
-  async function acceptPendingOfferNow() {
+  async function acceptPendingOfferNow(keepInGame = false) {
     if (!pendingOffer || isAcceptingCall) return;
     isAcceptingCall = true;
+    keepInGameActive = Boolean(keepInGame);
     const offerMsg = pendingOffer;
     pendingOffer = null;
     recentlyAcceptedFromIds.set(Number(offerMsg.fromUserId), Date.now());
@@ -3422,12 +3659,15 @@
     stopRingtone();
     els.incomingCallOverlay.classList.add('hidden');
     try {
-      window.KBKSAndroid?.onAcceptingCall?.();
+      window.KBKSAndroid?.onAcceptingCall?.(keepInGameActive);
     } catch {}
+
+    // During gaming pickup, keep call in voice mode so camera/UI never interrupts the game
+    const effectiveCallType = keepInGameActive ? 'audio' : offerMsg.callType;
 
     // Show active call controls in 0ms immediately while camera/mic acquires in background!
     callState = {
-      callType: offerMsg.callType,
+      callType: effectiveCallType,
       direction: 'incoming',
       roomId: offerMsg.roomId || null,
       isConference: Boolean(offerMsg.isConference),
@@ -3438,14 +3678,21 @@
     openActiveCallScreen({
       peerId: offerMsg.fromUserId,
       peerUsername: offerMsg.fromUsername,
-      callType: offerMsg.callType,
+      callType: effectiveCallType,
       statusLabel: t('connecting')
     });
+    if (keepInGameActive) {
+      els.activeCallOverlay.classList.add('hidden');
+      try {
+        window.KBKSAndroid?.setSpeakerphone?.(false);
+        window.KBKSAndroid?.updateMiniCallStatus?.(t('connecting'));
+      } catch {}
+    }
     acquireWakeLock();
 
     try {
       facingMode = 'user';
-      localStream = await getMediaStream(offerMsg.callType, facingMode);
+      localStream = await getMediaStream(effectiveCallType, facingMode);
       if (!callState) return;
       els.localVideo.srcObject = localStream;
       els.localVideo.classList.add('mirrored');
@@ -3460,6 +3707,7 @@
         const answer = await connection.createAnswer();
         await connection.setLocalDescription(answer);
         wsSend({ type: 'call-answer', toUserId: offerMsg.fromUserId, sdp: connection.localDescription });
+        scheduleMediaRelayFallback();
       }
     } catch {
       showToast(t('permDenied'));
@@ -3470,7 +3718,7 @@
     }
   }
 
-  els.acceptCallBtn.addEventListener('click', acceptPendingOfferNow);
+  els.acceptCallBtn.addEventListener('click', () => acceptPendingOfferNow(false));
   els.declineCallBtn.addEventListener('click', () => {
     if (!pendingOffer) return;
     addCallHistoryEntry({
@@ -3486,21 +3734,30 @@
     cleanupCallUI();
   });
 
-  window.__kbksAcceptCall = (fromUserId) => {
+  window.__kbksAcceptCall = (fromUserId, keepInGame = false) => {
     if (pendingOffer) {
-      acceptPendingOfferNow();
+      acceptPendingOfferNow(Boolean(keepInGame));
       return;
     }
     if (fromUserId) {
       autoAcceptFromUserId = Number(fromUserId);
+      autoAcceptKeepInGame = Boolean(keepInGame);
       clearTimeout(autoAcceptExpireTimer);
       autoAcceptExpireTimer = setTimeout(() => {
         autoAcceptFromUserId = null;
+        autoAcceptKeepInGame = false;
       }, 12000);
       ensureSocketAliveOnWake();
     }
   };
   window.__kbksDeclineCall = () => els.declineCallBtn.click();
+  window.__kbksSetSpeakerFromNative = (enabled) => {
+    speakerEnabled = Boolean(enabled);
+    updateControlButtons();
+  };
+  window.__kbksEndCallFromNative = () => {
+    els.hangupBtn.click();
+  };
 
   async function handleCallAnswer(msg) {
     if (!callState) return;
@@ -3511,6 +3768,7 @@
     setCallUiStatus(t('connecting'));
     await entry.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
     await flushPendingIceForEntry(entry);
+    scheduleMediaRelayFallback();
   }
 
   async function handleRenegotiate(msg) {
@@ -3525,9 +3783,21 @@
   }
 
   async function handleRemoteIceCandidate(msg, fromUserId) {
-    if (!msg.candidate || !callState) return;
-    const entry = callState.peers.get(fromUserId) || [...callState.peers.values()][0];
-    if (!entry) return;
+    if (!msg.candidate) return;
+    const pid = Number(fromUserId);
+    if (!callState) {
+      const list = earlyIceByPeer.get(pid) || [];
+      if (list.length < 80) list.push(msg.candidate);
+      earlyIceByPeer.set(pid, list);
+      return;
+    }
+    const entry = callState.peers.get(pid) || [...callState.peers.values()][0];
+    if (!entry) {
+      const list = earlyIceByPeer.get(pid) || [];
+      if (list.length < 80) list.push(msg.candidate);
+      earlyIceByPeer.set(pid, list);
+      return;
+    }
     if (entry.pc && entry.pc.remoteDescription) {
       try {
         await entry.pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
@@ -3943,6 +4213,8 @@
     stopCallRecording();
     stopRingtone();
     stopOutgoingRingback();
+    stopMediaRelayFallback();
+    earlyIceByPeer.clear();
     releaseWakeLock();
     clearTimeout(outgoingRingTimer);
     clearInterval(incomingRingCountdownTimer);
@@ -3968,6 +4240,7 @@
     els.addToCallModal.classList.add('hidden');
     isOnHold = false;
     isAcceptingCall = false;
+    keepInGameActive = false;
     speakerEnabled = false;
     try {
       window.KBKSAndroid?.setSpeakerphone?.(false);
@@ -4630,9 +4903,11 @@
       const nativeAcceptId = window.KBKSAndroid?.consumePendingAcceptCallerId?.();
       if (nativeAcceptId && nativeAcceptId > 0) {
         autoAcceptFromUserId = Number(nativeAcceptId);
+        autoAcceptKeepInGame = Boolean(window.KBKSAndroid?.consumePendingKeepInGame?.());
         clearTimeout(autoAcceptExpireTimer);
         autoAcceptExpireTimer = setTimeout(() => {
           autoAcceptFromUserId = null;
+          autoAcceptKeepInGame = false;
         }, 12000);
       }
     } catch {}
