@@ -1,36 +1,15 @@
 /**
- * Builds WebRTC ICE server configuration (Google STUN + Metered TURN fallback).
- * Deliberately excludes Cloudflare services per user preference.
+ * Builds WebRTC ICE server configuration (Google STUN + reachable public STUN
+ * + optional Metered / ExpressTURN env-based TURN relays).
+ * Avoids blackholed openrelay.metered.ca hostnames that sinkhole on Indian ISPs.
  */
 const GOOGLE_STUN_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
   { urls: 'stun:stun2.l.google.com:19302' },
-  { urls: 'stun:stun3.l.google.com:19302' }
-];
-
-const OPEN_RELAY_FALLBACK = [
-  { urls: 'stun:openrelay.metered.ca:80' },
-  {
-    urls: 'turn:openrelay.metered.ca:80',
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
-  },
-  {
-    urls: 'turn:openrelay.metered.ca:443',
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
-  },
-  {
-    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
-  },
-  {
-    urls: 'turns:openrelay.metered.ca:443',
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
-  }
+  { urls: 'stun:stun3.l.google.com:19302' },
+  { urls: 'stun:stun4.l.google.com:19302' },
+  { urls: 'stun:relay1.expressturn.com:3478' }
 ];
 
 function createIceProvider({ meteredDomain, meteredApiKey } = {}) {
@@ -38,6 +17,18 @@ function createIceProvider({ meteredDomain, meteredApiKey } = {}) {
   let cacheExpiresAt = 0;
 
   async function getIceConfig() {
+    const customServers = [];
+    const customTurnUrl = (process.env.TURN_URL || '').trim();
+    const customTurnUser = (process.env.TURN_USERNAME || '').trim();
+    const customTurnCred = (process.env.TURN_CREDENTIAL || '').trim();
+    if (customTurnUrl) {
+      customServers.push({
+        urls: customTurnUrl.split(',').map((s) => s.trim()).filter(Boolean),
+        username: customTurnUser || undefined,
+        credential: customTurnCred || undefined
+      });
+    }
+
     const domain = (meteredDomain || '').trim();
     const apiKey = (meteredApiKey || '').trim();
 
@@ -45,7 +36,7 @@ function createIceProvider({ meteredDomain, meteredApiKey } = {}) {
       const now = Date.now();
       if (cachedTurn && now < cacheExpiresAt) {
         return {
-          iceServers: [...GOOGLE_STUN_SERVERS, ...cachedTurn],
+          iceServers: [...GOOGLE_STUN_SERVERS, ...customServers, ...cachedTurn],
           turnSource: 'metered-api'
         };
       }
@@ -61,24 +52,26 @@ function createIceProvider({ meteredDomain, meteredApiKey } = {}) {
             cachedTurn = data;
             cacheExpiresAt = now + 10 * 60 * 1000;
             return {
-              iceServers: [...GOOGLE_STUN_SERVERS, ...cachedTurn],
+              iceServers: [...GOOGLE_STUN_SERVERS, ...customServers, ...cachedTurn],
               turnSource: 'metered-api'
             };
           }
         }
       } catch (err) {
-        console.warn('[ICE] Metered API fetch failed, using OpenRelay fallback:', err.message);
+        console.warn('[ICE] Metered API fetch failed:', err.message);
       }
     }
 
     return {
-      iceServers: [...GOOGLE_STUN_SERVERS, ...OPEN_RELAY_FALLBACK],
-      turnSource: 'metered-openrelay'
+      iceServers: [...GOOGLE_STUN_SERVERS, ...customServers],
+      turnSource: customServers.length > 0 ? 'custom-turn' : 'google-expressturn-stun'
     };
   }
 
   function getTurnSourceLabel() {
-    return meteredDomain && meteredApiKey ? 'metered-api' : 'metered-openrelay';
+    if (meteredDomain && meteredApiKey) return 'metered-api';
+    if ((process.env.TURN_URL || '').trim()) return 'custom-turn';
+    return 'google-expressturn-stun';
   }
 
   return { getIceConfig, getTurnSourceLabel };

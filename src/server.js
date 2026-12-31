@@ -437,7 +437,7 @@ async function createAppServer(options = {}) {
     const stat = fs.statSync(apkPath);
     return res.json({
       available: true,
-      version: 'v0.2',
+      version: 'v0.3',
       filename: 'KBKS-PK.apk',
       sizeBytes: stat.size,
       url: '/download/apk'
@@ -547,6 +547,7 @@ async function createAppServer(options = {}) {
         return;
       }
 
+      ws.isAlive = true;
       if (msg.type === 'ping' || msg.type === 'sync-pending-call') {
         if (msg.type === 'ping') ws.send(JSON.stringify({ type: 'pong' }));
         const pendingForMe = pendingCalls.get(userId);
@@ -905,6 +906,57 @@ async function createAppServer(options = {}) {
           break;
         }
 
+        case 'chat-text': {
+          // Transient P2P text relay — zero database or disk storage on server
+          const delivered = sendToUser(targetId, {
+            type: 'chat-text',
+            fromUserId: userId,
+            fromUsername: currentUser.username,
+            msgId: String(msg.msgId || ''),
+            text: String(msg.text || '').slice(0, 8000),
+            ts: Number(msg.ts) || Date.now()
+          });
+          ws.send(JSON.stringify({
+            type: 'chat-relay-status',
+            toUserId: targetId,
+            msgId: String(msg.msgId || ''),
+            delivered
+          }));
+          break;
+        }
+
+        case 'chat-ack': {
+          sendToUser(targetId, {
+            type: 'chat-ack',
+            fromUserId: userId,
+            msgId: String(msg.msgId || '')
+          });
+          break;
+        }
+
+        case 'chat-typing': {
+          sendToUser(targetId, {
+            type: 'chat-typing',
+            fromUserId: userId,
+            typing: Boolean(msg.typing)
+          });
+          break;
+        }
+
+        case 'chat-rtc-offer':
+        case 'chat-rtc-answer':
+        case 'chat-rtc-ice': {
+          // Pure WebRTC DataChannel signaling for direct unlimited-size device-to-device file transfer
+          sendToUser(targetId, {
+            type: msg.type,
+            fromUserId: userId,
+            fromUsername: currentUser.username,
+            sdp: msg.sdp,
+            candidate: msg.candidate
+          });
+          break;
+        }
+
         default:
           break;
       }
@@ -944,7 +996,7 @@ async function createAppServer(options = {}) {
     });
   });
 
-  // Keep WebSocket alive across mobile proxies & Render load balancers
+  // Keep WebSocket alive across mobile proxies & detect half-open 5G sockets faster
   const heartbeat = setInterval(() => {
     for (const ws of wss.clients) {
       if (ws.isAlive === false) {
@@ -954,7 +1006,7 @@ async function createAppServer(options = {}) {
       ws.isAlive = false;
       ws.ping();
     }
-  }, 25000);
+  }, 12000);
   heartbeat.unref();
 
   await new Promise((resolve) => server.listen(port, resolve));

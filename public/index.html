@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
 </head>
 <body>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -88,7 +88,7 @@
           <span class="apk-dl-badge">APK</span>
           <div>
             <strong id="authApkTitle">Download KBKS PK App</strong>
-            <small id="authApkMeta">v0.2 • Android APK</small>
+            <small id="authApkMeta">v0.3 • Android APK</small>
           </div>
         </div>
         <span class="apk-dl-arrow">⬇</span>
@@ -131,7 +131,7 @@
           <span class="apk-dl-badge">APK</span>
           <div>
             <strong id="homeApkTitle">Download KBKS PK Android App</strong>
-            <small id="homeApkMeta">Latest v0.2 • Install on Phone</small>
+            <small id="homeApkMeta">Latest v0.3 • Install on Phone</small>
           </div>
         </div>
         <span class="apk-dl-arrow">⬇</span>
@@ -296,7 +296,7 @@
       <div id="settingsApkBlock" class="sheet-block hidden">
         <div class="sheet-block-title">Android App</div>
         <a id="settingsApkLink" class="custom-ring-upload pressable" href="/download/apk" download="KBKS-PK.apk">
-          <span id="settingsApkLabel">⬇ Download Latest KBKS-PK.apk (v0.2)</span>
+          <span id="settingsApkLabel">⬇ Download Latest KBKS-PK.apk (v0.3)</span>
         </a>
       </div>
 
@@ -314,11 +314,11 @@
           </div>
           <div class="about-row">
             <span class="about-k" id="aboutUpdatedLabel"></span>
-            <span class="about-v">30/12/2026</span>
+            <span class="about-v">31/12/2026</span>
           </div>
           <div class="about-row">
             <span class="about-k" id="aboutVersionLabel"></span>
-            <span class="about-v version-pill">v0.2</span>
+            <span class="about-v version-pill">v0.3</span>
           </div>
         </div>
       </div>
@@ -401,6 +401,54 @@
         <button id="addToCallSearchClear" class="icon-clear hidden" type="button" aria-label="Clear">✕</button>
       </div>
       <div id="addToCallList" class="ios-grouped-list"></div>
+    </section>
+  </div>
+
+  <!-- P2P CHAT & UNLIMITED DEVICE-TO-DEVICE FILE SHARING OVERLAY -->
+  <section id="chatOverlay" class="chat-shell hidden" role="dialog" aria-modal="true">
+    <header class="ios-navbar chat-navbar">
+      <div class="chat-nav-left">
+        <button id="chatBackBtn" class="ios-circle-btn pressable" type="button" aria-label="Back">‹</button>
+        <div class="avatar chat-head-avatar" id="chatPeerAvatar">K</div>
+        <div class="chat-head-meta">
+          <strong id="chatPeerName">@friend</strong>
+          <small id="chatPeerStatus">Online</small>
+        </div>
+      </div>
+      <div class="chat-nav-actions">
+        <button id="chatCallAudioBtn" class="ios-circle-btn pressable" type="button" title="Voice Call">
+          <img class="theme-icon" style="width:18px;height:18px;" src="/assets/icons/mic-on.png" alt="Voice" />
+        </button>
+        <button id="chatCallVideoBtn" class="ios-circle-btn pressable" type="button" title="Video Call">
+          <img class="theme-icon" style="width:18px;height:18px;" src="/assets/icons/video-call.png" alt="Video" />
+        </button>
+      </div>
+    </header>
+
+    <div id="chatMessagesList" class="chat-messages-list"></div>
+
+    <div id="chatTypingIndicator" class="chat-typing hidden">Typing...</div>
+
+    <form id="chatComposerForm" class="chat-composer">
+      <label class="ios-circle-btn chat-attach-btn pressable" title="Send Files / Photos / Docs">
+        <input id="chatFileInput" type="file" accept="*/*" multiple hidden />
+        <span>📎</span>
+      </label>
+      <input id="chatTextInput" class="chat-text-input" type="text" autocomplete="off" placeholder="Message..." />
+      <button id="chatSendBtn" class="chat-send-btn pressable" type="submit" aria-label="Send">➤</button>
+    </form>
+  </section>
+
+  <!-- IN-APP APK UPDATE AVAILABLE POPUP (For old APK versions) -->
+  <div id="updateAppModal" class="sheet-backdrop center-modal hidden" role="dialog" aria-modal="true">
+    <section class="glass-card update-popup-card">
+      <img class="update-popup-icon" src="/icons/icon-192.png" alt="KBKS PK" />
+      <h2 id="updateModalTitle">New Update Available</h2>
+      <p id="updateModalDesc" class="update-popup-desc"></p>
+      <div class="update-popup-actions">
+        <button id="updateDownloadNowBtn" class="ios-primary-btn pressable" type="button">⬇ Download Update</button>
+        <button id="updateDownloadLaterBtn" class="btn-sm muted pressable" type="button">Download Later</button>
+      </div>
     </section>
   </div>
 
@@ -536,6 +584,6 @@
     })();
   </script>
   <script src="/vendor/lame.min.js"></script>
-  <script src="/app.js?v=8"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>

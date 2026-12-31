@@ -117,12 +117,12 @@ async function run() {
     const userA = reloginA.data.user;
     const userB = signupB.data.user;
 
-    // 4. ICE config check: Google STUN + Metered TURN, zero Cloudflare
+    // 4. ICE config check: Google + ExpressTURN STUN, zero Cloudflare, zero dead openrelay sinkholes
     const ice = await jsonFetch(baseUrl, '/api/ice-config', { token: tokenA });
     assert.strictEqual(ice.status, 200);
     const urls = ice.data.iceServers.flatMap((s) => (Array.isArray(s.urls) ? s.urls : [s.urls]));
     assert(urls.some((u) => u.includes('stun.l.google.com')));
-    assert(urls.some((u) => u.includes('openrelay.metered.ca')));
+    assert(urls.some((u) => u.includes('expressturn.com')));
     assert(!urls.some((u) => u.toLowerCase().includes('cloudflare')));
 
     // 5. Connect WebSockets
@@ -358,7 +358,28 @@ async function run() {
     wsA.send(JSON.stringify({ type: 'call-cancel', toUserId: userB.id }));
     await wsB.waitFor((m) => m.type === 'call-cancel');
 
-    // 14. Verify all ringtones (5 incoming + ring-ring ringback), custom icons, and lame.min.js are served with 200
+    // 14. P2P Chat transient relay + WebRTC DataChannel signaling check (zero server persistence)
+    wsA.send(JSON.stringify({
+      type: 'chat-text',
+      toUserId: userB.id,
+      msgId: 'msg-1',
+      text: 'Bus mein hu, network weak hai',
+      ts: Date.now()
+    }));
+    const chatRelayAck = await wsA.waitFor((m) => m.type === 'chat-relay-status' && m.msgId === 'msg-1');
+    assert.strictEqual(chatRelayAck.delivered, true);
+    const chatInB = await wsB.waitFor((m) => m.type === 'chat-text' && m.msgId === 'msg-1');
+    assert.strictEqual(chatInB.text, 'Bus mein hu, network weak hai');
+
+    wsA.send(JSON.stringify({
+      type: 'chat-rtc-offer',
+      toUserId: userB.id,
+      sdp: { type: 'offer', sdp: 'v=0-chat-dc' }
+    }));
+    const chatDcOffer = await wsB.waitFor((m) => m.type === 'chat-rtc-offer');
+    assert.strictEqual(chatDcOffer.fromUserId, userA.id);
+
+    // 15. Verify all ringtones (5 incoming + ring-ring ringback), custom icons, and lame.min.js are served with 200
     const requiredAssets = [
       '/vendor/lame.min.js',
       '/ringtones/ring-ring.mp3',
@@ -392,7 +413,7 @@ async function run() {
     const apkMeta = await jsonFetch(baseUrl, '/api/apk-info');
     assert.strictEqual(apkMeta.status, 200);
     assert.strictEqual(apkMeta.data.available, true);
-    assert.strictEqual(apkMeta.data.version, 'v0.2');
+    assert.strictEqual(apkMeta.data.version, 'v0.3');
     assert(apkMeta.data.sizeBytes > 1000000, 'Expected APK size > 1MB');
     const apkRes = await fetch(`${baseUrl}/download/apk`, { method: 'HEAD' });
     assert.strictEqual(apkRes.status, 200);

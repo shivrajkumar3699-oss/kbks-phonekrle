@@ -159,7 +159,20 @@
       adjustBtn: 'Adjust',
       trimDragHint: 'Drag waveform or slide to pick up to 45s best part',
       trimPlay: '▶ Play Part',
-      trimPause: '❚❚ Pause'
+      trimPause: '❚❚ Pause',
+      chatBtn: 'Chat',
+      chatEmpty: 'Say hi or share photos, documents & files of any size directly device-to-device (zero server storage).',
+      chatPlaceholder: 'Message...',
+      chatSaveBtn: '⬇ Save to Device',
+      chatQueued: '⏳ Waiting for friend',
+      chatSent: '✓ Sent',
+      chatDelivered: '✓✓ Delivered',
+      chatP2PReady: 'P2P Fast Link Ready',
+      chatP2PWait: 'Direct Device Transfer',
+      updateTitle: 'Update Available',
+      updateDesc: (v) => `A new KBKS PK version (${v}) is ready with stability & feature upgrades. Download the updated APK now.`,
+      updateDownloadNow: '⬇ Download Update',
+      updateLater: 'Download Later'
     },
     hi: {
       authIntro: 'बिना सिम के सिर्फ़ इंटरनेट / Wi-Fi से HD वॉइस और वीडियो कॉल करें।',
@@ -301,7 +314,20 @@
       adjustBtn: 'एडजस्ट',
       trimDragHint: 'गाने का 45 सेकंड का पसंदीदा हिस्सा चुनने के लिए स्लाइड करें',
       trimPlay: '▶ हिस्सा सुनें',
-      trimPause: '❚❚ रोकें'
+      trimPause: '❚❚ रोकें',
+      chatBtn: 'चैट',
+      chatEmpty: 'कमज़ोर नेटवर्क में भी टेक्स्ट करें या बिना साइज लिमिट के फ़ोटो/डॉक्यूमेंट सीधे दोस्त के फ़ोन पर भेजें।',
+      chatPlaceholder: 'मैसेज लिखें...',
+      chatSaveBtn: '⬇ फ़ोन में सेव करें',
+      chatQueued: '⏳ इंतज़ार में',
+      chatSent: '✓ भेजा गया',
+      chatDelivered: '✓✓ मिल गया',
+      chatP2PReady: 'फ़ास्ट P2P लिंक चालू',
+      chatP2PWait: 'डायरेक्ट डिवाइस शेयरिंग',
+      updateTitle: 'नया अपडेट उपलब्ध है',
+      updateDesc: (v) => `KBKS PK का नया वर्ज़न (${v}) आ गया है। बेहतर कॉल और नए फ़ीचर्स के लिए अपडेट डाउनलोड करें।`,
+      updateDownloadNow: '⬇ अपडेट डाउनलोड करें',
+      updateLater: 'बाद में डाउनलोड करें'
     },
     hinglish: {
       authIntro: 'Bina SIM ke sirf Internet / Wi-Fi par HD Voice & Video Call. Account banayein ya login karein.',
@@ -443,7 +469,20 @@
       adjustBtn: 'Adjust',
       trimDragHint: 'Song ka 45s tak ka best part chunne ke liye slide karein',
       trimPlay: '▶ Suno',
-      trimPause: '❚❚ Pause'
+      trimPause: '❚❚ Pause',
+      chatBtn: 'Chat',
+      chatEmpty: 'Train/bus ya weak network mein bhi message bhejein, ya bina size limit ke photos, docs & files seedha friend ke device par share karein.',
+      chatPlaceholder: 'Message likhein...',
+      chatSaveBtn: '⬇ Device mein Save Karein',
+      chatQueued: '⏳ Network wait',
+      chatSent: '✓ Sent',
+      chatDelivered: '✓✓ Delivered',
+      chatP2PReady: 'P2P Fast Link Ready',
+      chatP2PWait: 'Direct Device Transfer',
+      updateTitle: 'Naya Update Aaya Hai',
+      updateDesc: (v) => `KBKS PK ka naya update (${v}) available hai. Better call stability aur naye features ke liye download karein.`,
+      updateDownloadNow: '⬇ Download Update',
+      updateLater: 'Download Later'
     }
   };
 
@@ -618,7 +657,25 @@
     recordCtrlIcon: document.getElementById('recordCtrlIcon'),
     lblRecordCtrl: document.getElementById('lblRecordCtrl'),
     hangupBtn: document.getElementById('hangupBtn'),
-    lblEndCtrl: document.getElementById('lblEndCtrl')
+    lblEndCtrl: document.getElementById('lblEndCtrl'),
+    chatOverlay: document.getElementById('chatOverlay'),
+    chatBackBtn: document.getElementById('chatBackBtn'),
+    chatPeerAvatar: document.getElementById('chatPeerAvatar'),
+    chatPeerName: document.getElementById('chatPeerName'),
+    chatPeerStatus: document.getElementById('chatPeerStatus'),
+    chatCallAudioBtn: document.getElementById('chatCallAudioBtn'),
+    chatCallVideoBtn: document.getElementById('chatCallVideoBtn'),
+    chatMessagesList: document.getElementById('chatMessagesList'),
+    chatTypingIndicator: document.getElementById('chatTypingIndicator'),
+    chatComposerForm: document.getElementById('chatComposerForm'),
+    chatFileInput: document.getElementById('chatFileInput'),
+    chatTextInput: document.getElementById('chatTextInput'),
+    chatSendBtn: document.getElementById('chatSendBtn'),
+    updateAppModal: document.getElementById('updateAppModal'),
+    updateModalTitle: document.getElementById('updateModalTitle'),
+    updateModalDesc: document.getElementById('updateModalDesc'),
+    updateDownloadNowBtn: document.getElementById('updateDownloadNowBtn'),
+    updateDownloadLaterBtn: document.getElementById('updateDownloadLaterBtn')
   };
 
   let currentLang = localStorage.getItem(LANG_KEY) || 'hinglish';
@@ -645,14 +702,31 @@
   let editingNicknameFriend = null;
 
   let callHistory = [];
+  function normalizeCallHistory(list) {
+    if (!Array.isArray(list)) return [];
+    const byUser = new Map();
+    for (const item of list) {
+      if (!item || item.peerId === undefined || item.peerId === null) continue;
+      const key = String(item.peerId);
+      const prev = byUser.get(key);
+      if (!prev || (item.timestamp || 0) >= (prev.timestamp || 0)) {
+        byUser.set(key, item);
+      }
+    }
+    return [...byUser.values()].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 100);
+  }
   try {
-    callHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') || [];
+    callHistory = normalizeCallHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') || []);
   } catch {
     callHistory = [];
   }
   let activeBottomTab = 'history';
   let historyFilter = 'all';
   let expandedFriendId = null;
+  let activeChatPeer = null; // { id, username }
+  const unreadChatCounts = new Map();
+  const chatPeersMap = new Map(); // peerId -> { pc, dc, ready, queue: [] }
+  let activeTypingClearTimer = null;
 
   let friendsState = { friends: [], incoming: [], outgoing: [] };
   try {
@@ -662,6 +736,8 @@
 
   let ws = null;
   let wsReconnectTimer = null;
+  let wsHeartbeatTimer = null;
+  let wsPongTimeout = null;
   let wsConnState = 'connecting';
   let searchDebounce = null;
   let addToCallDebounce = null;
@@ -672,6 +748,8 @@
   let localStream = null;
   let callState = null; // { callType, direction, roomId, isConference, primaryPeerId, primaryPeerUsername, peers: Map<id, PeerEntry> }
   let pendingOffer = null;
+  let isAcceptingCall = false;
+  const recentlyAcceptedFromIds = new Map();
   let autoAcceptFromUserId = null;
   let autoAcceptExpireTimer = null;
   let micEnabled = true;
@@ -694,6 +772,8 @@
   let previewAudioEl = null;
   let previewingId = null;
   let fallbackRingInterval = null;
+  let vibrateInterval = null;
+  let ringMuteStage = 'idle'; // 'idle' | 'ring_and_vibrate' | 'vibrate_only' | 'muted'
   let audioCtx = null;
 
   let isRecording = false;
@@ -772,22 +852,52 @@
     return data;
   }
 
-  // --- Website APK Download Detection (Browser only) ---
+  // --- Website APK Download & Android Update Reminder (#7) ---
+  function normalizeVer(v) {
+    return String(v || '').trim().replace(/^v/i, '');
+  }
+
   async function loadApkDownloadCard() {
-    if (window.KBKSAndroid) return;
     try {
       const info = await api('/api/apk-info');
-      if (info && info.available) {
-        const mb = (info.sizeBytes / (1024 * 1024)).toFixed(1);
-        els.authApkMeta.textContent = `${info.version} • ${mb} MB • Android APK`;
-        els.homeApkMeta.textContent = `Latest ${info.version} • ${mb} MB • Tap to Install`;
-        els.settingsApkLabel.textContent = `⬇ Download KBKS-PK.apk (${info.version} • ${mb} MB)`;
-        els.authApkDownload.classList.remove('hidden');
-        els.homeApkDownload.classList.remove('hidden');
-        els.settingsApkBlock.classList.remove('hidden');
+      if (!info || !info.available) return;
+
+      if (window.KBKSAndroid) {
+        const installed = normalizeVer(window.KBKSAndroid.getAppVersion?.() || '0.2');
+        const latest = normalizeVer(info.version);
+        if (installed && latest && installed !== latest) {
+          els.updateModalTitle.textContent = t('updateTitle');
+          els.updateModalDesc.textContent = t('updateDesc', info.version);
+          els.updateDownloadNowBtn.textContent = t('updateDownloadNow');
+          els.updateDownloadLaterBtn.textContent = t('updateLater');
+          els.updateAppModal.classList.remove('hidden');
+        }
+        return;
       }
+
+      const mb = (info.sizeBytes / (1024 * 1024)).toFixed(1);
+      els.authApkMeta.textContent = `${info.version} • ${mb} MB • Android APK`;
+      els.homeApkMeta.textContent = `Latest ${info.version} • ${mb} MB • Tap to Install`;
+      els.settingsApkLabel.textContent = `⬇ Download KBKS-PK.apk (${info.version} • ${mb} MB)`;
+      els.authApkDownload.classList.remove('hidden');
+      els.homeApkDownload.classList.remove('hidden');
+      els.settingsApkBlock.classList.remove('hidden');
     } catch {}
   }
+
+  els.updateDownloadNowBtn.addEventListener('click', () => {
+    const url = `${window.location.origin}/?autodownload=1`;
+    if (window.KBKSAndroid?.openExternalUrl) {
+      window.KBKSAndroid.openExternalUrl(url);
+    } else {
+      window.location.href = '/download/apk';
+    }
+    els.updateAppModal.classList.add('hidden');
+  });
+
+  els.updateDownloadLaterBtn.addEventListener('click', () => {
+    els.updateAppModal.classList.add('hidden');
+  });
 
   // --- Bottom Tabs (History Left, Friends Right) ---
   function switchBottomTab(tab) {
@@ -805,9 +915,9 @@
   els.tabHistoryBtn.addEventListener('click', () => switchBottomTab('history'));
   els.tabFriendsBtn.addEventListener('click', () => switchBottomTab('friends'));
 
-  // --- Call History Management (Local Device Storage) ---
+  // --- Call History Management (One Entry Per User, Latest First #5) ---
   function addCallHistoryEntry(entry) {
-    callHistory.unshift({
+    const newEntry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       peerId: entry.peerId,
       peerUsername: entry.peerUsername,
@@ -817,8 +927,8 @@
       participantCount: entry.participantCount || 2,
       timestamp: Date.now(),
       durationSec: entry.durationSec || 0
-    });
-    if (callHistory.length > 100) callHistory.length = 100;
+    };
+    callHistory = normalizeCallHistory([newEntry, ...callHistory]);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(callHistory));
     if (activeBottomTab === 'history') renderCallHistory();
   }
@@ -1010,6 +1120,7 @@
     els.myTuneHint.textContent = t('myTuneHint');
     els.myTuneBtnLabel.textContent = t('uploadMyTune');
     els.trimDragHint.textContent = t('trimDragHint');
+    els.chatTextInput.placeholder = t('chatPlaceholder');
     els.addToCallSearchInput.placeholder = t('addToCallSearchPlaceholder');
     els.settingsPermTitle.textContent = t('settingsPermTitle');
     els.settingsBgPermBtn.textContent = t('settingsPermBtn');
@@ -1718,20 +1829,31 @@
 
   function startRingtone() {
     stopRingtone();
-    const ring = getActiveRingtone();
-    ringAudioEl = new Audio(ring.url);
-    ringAudioEl.loop = true;
-    ringAudioEl.play().catch(() => {
-      playFallbackChimeOnce();
-      fallbackRingInterval = setInterval(playFallbackChimeOnce, 2100);
-    });
+    const isSilentMode = window.KBKSAndroid?.getRingerMode?.() === 'silent';
+    try {
+      window.KBKSAndroid?.setIncomingRingingState?.(true);
+    } catch {}
+
+    if (!isSilentMode) {
+      const ring = getActiveRingtone();
+      ringAudioEl = new Audio(ring.url);
+      ringAudioEl.loop = true;
+      ringAudioEl.play().catch(() => {
+        playFallbackChimeOnce();
+        fallbackRingInterval = setInterval(playFallbackChimeOnce, 2100);
+      });
+      ringMuteStage = 'ring_and_vibrate';
+    } else {
+      ringMuteStage = 'vibrate_only';
+    }
+
     if (navigator.vibrate) {
-      navigator.vibrate([400, 250, 400]);
-      fallbackRingInterval = setInterval(() => navigator.vibrate([400, 250, 400]), 2200);
+      navigator.vibrate([450, 300, 450]);
+      vibrateInterval = setInterval(() => navigator.vibrate([450, 300, 450]), 2200);
     }
   }
 
-  function stopRingtone() {
+  function stopRingtoneAudioOnly() {
     if (ringAudioEl) {
       ringAudioEl.pause();
       ringAudioEl.currentTime = 0;
@@ -1741,8 +1863,37 @@
       clearInterval(fallbackRingInterval);
       fallbackRingInterval = null;
     }
+  }
+
+  function stopVibrationOnly() {
+    if (vibrateInterval) {
+      clearInterval(vibrateInterval);
+      vibrateInterval = null;
+    }
     if (navigator.vibrate) navigator.vibrate(0);
   }
+
+  function stopRingtone() {
+    stopRingtoneAudioOnly();
+    stopVibrationOnly();
+    ringMuteStage = 'idle';
+    try {
+      window.KBKSAndroid?.setIncomingRingingState?.(false);
+    } catch {}
+  }
+
+  window.__kbksOnVolumeKeyMute = () => {
+    if (ringMuteStage === 'ring_and_vibrate') {
+      stopRingtoneAudioOnly();
+      ringMuteStage = 'vibrate_only';
+    } else if (ringMuteStage === 'vibrate_only') {
+      stopVibrationOnly();
+      ringMuteStage = 'muted';
+      try {
+        window.KBKSAndroid?.setIncomingRingingState?.(false);
+      } catch {}
+    }
+  };
 
   function startOutgoingRingback(url = RINGBACK_URL, isCustomMyTune = false) {
     if (isCustomMyTune && ringbackCustomApplied) return;
@@ -1958,6 +2109,7 @@
                     <div class="user-title-row">
                       <span class="user-title">${escapeHtml(display)}</span>
                       <button class="edit-nick-btn pressable" type="button" data-edit-nick-id="${f.id}" data-edit-nick-user="${escapeHtml(f.username)}" title="Rename"><img class="theme-icon edit-nick-icon" src="/assets/icons/edit-nickname.png" alt="Rename" /></button>
+                      ${unreadChatCounts.get(f.id) ? `<span class="unread-pill">${unreadChatCounts.get(f.id)}</span>` : ''}
                     </div>
                     <div class="user-sub-handle">@${escapeHtml(f.username)} • <span class="user-state ${stateClass}">${escapeHtml(stateLabel)}</span></div>
                   </div>
@@ -1977,6 +2129,10 @@
                     <button class="big-call-action video pressable" type="button" data-call-id="${f.id}" data-call-name="${escapeHtml(f.username)}" data-call-type="video">
                       <img class="theme-icon" src="/assets/icons/video-call.png" alt="Video" />
                       <span>${escapeHtml(t('videoCallBtn'))}</span>
+                    </button>
+                    <button class="big-call-action chat pressable" type="button" data-chat-id="${f.id}" data-chat-name="${escapeHtml(f.username)}">
+                      <span>💬</span>
+                      <span>${escapeHtml(t('chatBtn'))}</span>
                     </button>
                   </div>
                 </div>
@@ -2226,6 +2382,19 @@
       return;
     }
 
+    const chatBtn = e.target.closest('[data-chat-id]');
+    if (chatBtn) {
+      e.stopPropagation();
+      openChatWithPeer(Number(chatBtn.dataset.chatId), chatBtn.dataset.chatName);
+      return;
+    }
+
+    const saveChatBtn = e.target.closest('[data-save-chat-file]');
+    if (saveChatBtn) {
+      exportChatFileToDevice(saveChatBtn.dataset.saveChatFile);
+      return;
+    }
+
     const addBtn = e.target.closest('[data-add-id]');
     if (addBtn) {
       const targetUserId = Number(addBtn.dataset.addId);
@@ -2267,7 +2436,21 @@
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     ws = new WebSocket(`${proto}//${window.location.host}/ws?token=${encodeURIComponent(token)}`);
 
-    ws.addEventListener('open', () => setWsStatus('online'));
+    ws.addEventListener('open', () => {
+      setWsStatus('online');
+      clearInterval(wsHeartbeatTimer);
+      clearTimeout(wsPongTimeout);
+      wsHeartbeatTimer = setInterval(() => {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        try {
+          ws.send(JSON.stringify({ type: 'ping' }));
+          clearTimeout(wsPongTimeout);
+          wsPongTimeout = setTimeout(() => {
+            try { ws?.close(); } catch {}
+          }, 6000);
+        } catch {}
+      }, 14000);
+    });
 
     ws.addEventListener('message', async (event) => {
       let msg;
@@ -2277,13 +2460,21 @@
         return;
       }
 
+      if (msg.type === 'pong') {
+        clearTimeout(wsPongTimeout);
+        return;
+      }
+
       switch (msg.type) {
         case 'connected':
           setWsStatus('online');
           loadFriends();
+          flushAllQueuedChatMessages();
           break;
 
         case 'presence': {
+          if (msg.online) flushQueuedChatForPeer(msg.userId);
+          if (activeChatPeer && activeChatPeer.id === msg.userId) updateChatHeaderStatus();
           const friend = friendsState.friends.find((f) => f.id === msg.userId);
           if (friend) {
             friend.online = msg.online;
@@ -2456,27 +2647,65 @@
           finalizeCallHistoryAndCleanup();
           break;
 
+        case 'chat-text':
+          await handleIncomingChatText(msg);
+          break;
+
+        case 'chat-relay-status':
+          if (msg.delivered && msg.msgId) {
+            await markChatMsgStatus(msg.toUserId, msg.msgId, 'sent');
+          }
+          break;
+
+        case 'chat-ack':
+          if (msg.msgId) await markChatMsgStatus(msg.fromUserId, msg.msgId, 'delivered');
+          break;
+
+        case 'chat-typing':
+          if (activeChatPeer && activeChatPeer.id === msg.fromUserId) {
+            els.chatTypingIndicator.classList.toggle('hidden', !msg.typing);
+            clearTimeout(activeTypingClearTimer);
+            if (msg.typing) {
+              activeTypingClearTimer = setTimeout(() => els.chatTypingIndicator.classList.add('hidden'), 3200);
+            }
+          }
+          break;
+
+        case 'chat-rtc-offer':
+          await handleChatRtcOffer(msg);
+          break;
+
+        case 'chat-rtc-answer':
+          await handleChatRtcAnswer(msg);
+          break;
+
+        case 'chat-rtc-ice':
+          await handleChatRtcIce(msg);
+          break;
+
         default:
           break;
       }
     });
 
     ws.addEventListener('close', (ev) => {
+      clearInterval(wsHeartbeatTimer);
+      clearTimeout(wsPongTimeout);
       if (ev.code === 4001) {
         clearSession();
         return;
       }
       setWsStatus('offline');
       clearTimeout(wsReconnectTimer);
-      wsReconnectTimer = setTimeout(connectWebSocket, 1800);
+      wsReconnectTimer = setTimeout(connectWebSocket, 1200);
     });
   }
 
   async function checkPendingCallViaHttp() {
-    if (!token || callState || pendingOffer) return;
+    if (!token || callState || pendingOffer || isAcceptingCall) return;
     try {
       const { pending } = await api('/api/pending-call');
-      if (pending && !callState && !pendingOffer) {
+      if (pending && !callState && !pendingOffer && !isAcceptingCall) {
         handleIncomingCall(pending);
         if (Array.isArray(pending.iceCandidates)) {
           for (const c of pending.iceCandidates) {
@@ -2489,6 +2718,16 @@
 
   function ensureSocketAliveOnWake() {
     if (!token) return;
+    try {
+      const nativeAcceptId = window.KBKSAndroid?.consumePendingAcceptCallerId?.();
+      if (nativeAcceptId && nativeAcceptId > 0) {
+        autoAcceptFromUserId = Number(nativeAcceptId);
+        clearTimeout(autoAcceptExpireTimer);
+        autoAcceptExpireTimer = setTimeout(() => {
+          autoAcceptFromUserId = null;
+        }, 12000);
+      }
+    } catch {}
     if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
       connectWebSocket();
     } else if (ws.readyState === WebSocket.OPEN) {
@@ -2696,12 +2935,20 @@
     }
 
     connection.ontrack = (event) => {
-      event.streams[0]?.getTracks().forEach((tr) => {
-        if (!entry.stream.getTracks().some((t) => t.id === tr.id)) entry.stream.addTrack(tr);
-      });
-      if (!event.streams[0] && event.track) {
-        if (!entry.stream.getTracks().some((t) => t.id === event.track.id)) entry.stream.addTrack(event.track);
-      }
+      const addTrack = (tr) => {
+        if (!entry.stream.getTracks().some((t) => t.id === tr.id)) {
+          entry.stream.addTrack(tr);
+          tr.onunmute = () => {
+            if (callState && !callTimerInterval) {
+              clearTimeout(outgoingRingTimer);
+              setCallUiStatus(t('connected'));
+              startCallTimer();
+            }
+          };
+        }
+      };
+      event.streams[0]?.getTracks().forEach(addTrack);
+      if (!event.streams[0] && event.track) addTrack(event.track);
     };
 
     connection.onicecandidate = (event) => {
@@ -2715,13 +2962,40 @@
       }
     };
 
+    const handleConnectedState = () => {
+      clearTimeout(outgoingRingTimer);
+      clearTimeout(entry.iceWatchTimer);
+      setCallUiStatus(t('connected'));
+      startCallTimer();
+    };
+
+    connection.onconnectionstatechange = () => {
+      if (!callState || !entry.pc) return;
+      if (entry.pc.connectionState === 'connected') handleConnectedState();
+    };
+
     connection.oniceconnectionstatechange = async () => {
       if (!callState || !entry.pc) return;
       const st = entry.pc.iceConnectionState;
       if (st === 'connected' || st === 'completed') {
-        clearTimeout(outgoingRingTimer);
-        setCallUiStatus(t('connected'));
-        startCallTimer();
+        handleConnectedState();
+      } else if (st === 'checking') {
+        clearTimeout(entry.iceWatchTimer);
+        entry.iceWatchTimer = setTimeout(async () => {
+          if (!callState || !entry.pc || callTimerInterval) return;
+          if (entry.pc.iceConnectionState === 'checking' && currentUser.id < entry.id) {
+            try {
+              const offer = await entry.pc.createOffer({ iceRestart: true });
+              await entry.pc.setLocalDescription(offer);
+              wsSend({
+                type: isConferenceMode || callState.isConference ? 'conf-offer' : 'call-renegotiate',
+                toUserId: entry.id,
+                roomId: callState.roomId,
+                sdp: entry.pc.localDescription
+              });
+            } catch {}
+          }
+        }, 6500);
       } else if (st === 'disconnected') {
         setCallUiStatus(t('reconnecting'));
       } else if (st === 'failed' && currentUser.id < entry.id) {
@@ -3053,10 +3327,12 @@
   }
 
   function handleIncomingCall(msg) {
-    if (callState) {
+    if (isAcceptingCall || callState) {
+      if (recentlyAcceptedFromIds.has(Number(msg.fromUserId))) return;
       wsSend({ type: 'call-reject', toUserId: msg.fromUserId });
       return;
     }
+    if (recentlyAcceptedFromIds.has(Number(msg.fromUserId))) return;
     if (pendingOffer && pendingOffer.fromUserId === msg.fromUserId) return;
 
     pendingOffer = msg;
@@ -3097,7 +3373,8 @@
           display,
           msg.fromUsername,
           msg.callType,
-          Math.max(1000, msg.remainingMs || RING_DURATION_MS)
+          Math.max(1000, msg.remainingMs || RING_DURATION_MS),
+          Number(msg.fromUserId) || 0
         );
       } catch {
         startRingtone();
@@ -3134,38 +3411,44 @@
   }
 
   async function acceptPendingOfferNow() {
-    if (!pendingOffer) return;
+    if (!pendingOffer || isAcceptingCall) return;
+    isAcceptingCall = true;
     const offerMsg = pendingOffer;
     pendingOffer = null;
+    recentlyAcceptedFromIds.set(Number(offerMsg.fromUserId), Date.now());
+    setTimeout(() => recentlyAcceptedFromIds.delete(Number(offerMsg.fromUserId)), 15000);
+
     clearInterval(incomingRingCountdownTimer);
     stopRingtone();
     els.incomingCallOverlay.classList.add('hidden');
     try {
-      window.KBKSAndroid?.onCallEnded?.();
+      window.KBKSAndroid?.onAcceptingCall?.();
     } catch {}
+
+    // Show active call controls in 0ms immediately while camera/mic acquires in background!
+    callState = {
+      callType: offerMsg.callType,
+      direction: 'incoming',
+      roomId: offerMsg.roomId || null,
+      isConference: Boolean(offerMsg.isConference),
+      primaryPeerId: offerMsg.fromUserId,
+      primaryPeerUsername: offerMsg.fromUsername,
+      peers: new Map()
+    };
+    openActiveCallScreen({
+      peerId: offerMsg.fromUserId,
+      peerUsername: offerMsg.fromUsername,
+      callType: offerMsg.callType,
+      statusLabel: t('connecting')
+    });
+    acquireWakeLock();
 
     try {
       facingMode = 'user';
       localStream = await getMediaStream(offerMsg.callType, facingMode);
+      if (!callState) return;
       els.localVideo.srcObject = localStream;
       els.localVideo.classList.add('mirrored');
-
-      callState = {
-        callType: offerMsg.callType,
-        direction: 'incoming',
-        roomId: offerMsg.roomId || null,
-        isConference: Boolean(offerMsg.isConference),
-        primaryPeerId: offerMsg.fromUserId,
-        primaryPeerUsername: offerMsg.fromUsername,
-        peers: new Map()
-      };
-      openActiveCallScreen({
-        peerId: offerMsg.fromUserId,
-        peerUsername: offerMsg.fromUsername,
-        callType: offerMsg.callType,
-        statusLabel: t('connecting')
-      });
-      acquireWakeLock();
 
       if (offerMsg.isConference && offerMsg.roomId) {
         wsSend({ type: 'conf-join', roomId: offerMsg.roomId });
@@ -3182,6 +3465,8 @@
       showToast(t('permDenied'));
       wsSend({ type: 'call-reject', toUserId: offerMsg.fromUserId });
       cleanupCallUI();
+    } finally {
+      isAcceptingCall = false;
     }
   }
 
@@ -3682,6 +3967,7 @@
     els.confCountBadge.classList.add('hidden');
     els.addToCallModal.classList.add('hidden');
     isOnHold = false;
+    isAcceptingCall = false;
     speakerEnabled = false;
     try {
       window.KBKSAndroid?.setSpeakerphone?.(false);
@@ -3695,6 +3981,626 @@
     } catch {}
   }
 
+  // =========================================================================
+  // P2P CHAT & UNLIMITED DEVICE-TO-DEVICE FILE SHARING (Zero Server Storage)
+  // =========================================================================
+  function openChatDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+      const req = indexedDB.open('kbks_pk_chats', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('threads')) db.createObjectStore('threads');
+        if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function threadStorageKey(peerId) {
+    return `t_${currentUser?.id || 0}_${Number(peerId)}`;
+  }
+
+  async function loadChatThreadLocal(peerId) {
+    try {
+      const db = await openChatDb();
+      const list = await new Promise((resolve, reject) => {
+        const tx = db.transaction('threads', 'readonly');
+        const req = tx.objectStore('threads').get(threadStorageKey(peerId));
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      return list;
+    } catch {
+      return [];
+    }
+  }
+
+  async function saveChatThreadLocal(peerId, list) {
+    const db = await openChatDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('threads', 'readwrite');
+      tx.objectStore('threads').put(list.slice(-300), threadStorageKey(peerId));
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }
+
+  async function saveChatFileLocal(fileId, fileRecord) {
+    const db = await openChatDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put(fileRecord, fileId);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }
+
+  async function loadChatFileLocal(fileId) {
+    try {
+      const db = await openChatDb();
+      const rec = await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').get(fileId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      return rec;
+    } catch {
+      return null;
+    }
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+
+  async function appendChatMessage(peerId, msgObj) {
+    const list = await loadChatThreadLocal(peerId);
+    const idx = list.findIndex((m) => m.id === msgObj.id);
+    if (idx >= 0) list[idx] = { ...list[idx], ...msgObj };
+    else list.push(msgObj);
+    await saveChatThreadLocal(peerId, list);
+    if (activeChatPeer && activeChatPeer.id === Number(peerId)) {
+      await renderChatMessages();
+    }
+  }
+
+  async function markChatMsgStatus(peerId, msgId, status) {
+    const list = await loadChatThreadLocal(peerId);
+    const item = list.find((m) => m.id === msgId);
+    if (!item || item.status === 'delivered') return;
+    item.status = status;
+    await saveChatThreadLocal(peerId, list);
+    if (activeChatPeer && activeChatPeer.id === Number(peerId)) {
+      await renderChatMessages();
+    }
+  }
+
+  async function flushQueuedChatForPeer(peerId) {
+    const friend = friendsState.friends.find((f) => f.id === Number(peerId));
+    if (!friend || !friend.online) return;
+    const list = await loadChatThreadLocal(peerId);
+    for (const m of list) {
+      if (m.mine && m.kind === 'text' && m.status === 'queued') {
+        if (wsSend({ type: 'chat-text', toUserId: Number(peerId), msgId: m.id, text: m.text, ts: m.ts })) {
+          m.status = 'sent';
+        }
+      }
+    }
+    await saveChatThreadLocal(peerId, list);
+    if (activeChatPeer && activeChatPeer.id === Number(peerId)) renderChatMessages();
+  }
+
+  async function flushAllQueuedChatMessages() {
+    for (const f of friendsState.friends) {
+      if (f.online) await flushQueuedChatForPeer(f.id);
+    }
+  }
+
+  function updateChatHeaderStatus() {
+    if (!activeChatPeer) return;
+    const f = friendsState.friends.find((x) => x.id === activeChatPeer.id);
+    const pState = chatPeersMap.get(activeChatPeer.id);
+    const isDcReady = Boolean(pState?.dc && pState.dc.readyState === 'open');
+    const onlineTxt = f?.online ? t('online') : t('offline');
+    const linkTxt = isDcReady ? t('chatP2PReady') : t('chatP2PWait');
+    els.chatPeerStatus.textContent = `${onlineTxt} • ${linkTxt}`;
+  }
+
+  const chatBlobUrlCache = new Map();
+  async function renderChatMessages() {
+    if (!activeChatPeer) return;
+    const list = await loadChatThreadLocal(activeChatPeer.id);
+    if (list.length === 0) {
+      els.chatMessagesList.innerHTML = `<div class="chat-empty">${escapeHtml(t('chatEmpty'))}</div>`;
+      return;
+    }
+
+    const htmlParts = [];
+    for (const m of list) {
+      const cls = m.mine ? 'me' : 'peer';
+      const timeTxt = formatHistoryTime(m.ts);
+      const statusTxt = m.mine
+        ? m.status === 'delivered'
+          ? t('chatDelivered')
+          : m.status === 'sent'
+          ? t('chatSent')
+          : t('chatQueued')
+        : '';
+
+      if (m.kind === 'file') {
+        let imgHtml = '';
+        if (m.mimeType?.startsWith('image/') && m.fileId && (m.progress === undefined || m.progress >= 100)) {
+          if (!chatBlobUrlCache.has(m.fileId)) {
+            const rec = await loadChatFileLocal(m.fileId);
+            if (rec?.blob) chatBlobUrlCache.set(m.fileId, URL.createObjectURL(rec.blob));
+          }
+          const src = chatBlobUrlCache.get(m.fileId);
+          if (src) imgHtml = `<img class="chat-img-preview" src="${src}" alt="${escapeHtml(m.fileName)}" />`;
+        }
+        const pct = typeof m.progress === 'number' && m.progress < 100 ? Math.round(m.progress) : 100;
+        const barHtml =
+          pct < 100
+            ? `<div class="chat-progress-bar"><div class="chat-progress-fill" style="width:${pct}%"></div></div>`
+            : `<button class="chat-save-btn pressable" type="button" data-save-chat-file="${escapeHtml(m.fileId)}">${escapeHtml(t('chatSaveBtn'))}</button>`;
+        htmlParts.push(`
+          <div class="chat-bubble-row ${cls}">
+            <div class="chat-bubble">
+              <div class="chat-file-card">
+                ${imgHtml}
+                <div class="chat-file-row">
+                  <span>📄</span>
+                  <div class="chat-file-meta">
+                    <div class="chat-file-name">${escapeHtml(m.fileName)}</div>
+                    <div class="chat-file-sub">${escapeHtml(formatBytes(m.fileSize))}${pct < 100 ? ` • ${pct}%` : ''}</div>
+                  </div>
+                </div>
+                ${barHtml}
+              </div>
+            </div>
+            <div class="chat-bubble-meta">${escapeHtml(timeTxt)}${statusTxt ? ` • ${escapeHtml(statusTxt)}` : ''}</div>
+          </div>`);
+      } else {
+        htmlParts.push(`
+          <div class="chat-bubble-row ${cls}">
+            <div class="chat-bubble">${escapeHtml(m.text)}</div>
+            <div class="chat-bubble-meta">${escapeHtml(timeTxt)}${statusTxt ? ` • ${escapeHtml(statusTxt)}` : ''}</div>
+          </div>`);
+      }
+    }
+
+    els.chatMessagesList.innerHTML = htmlParts.join('');
+    els.chatMessagesList.scrollTop = els.chatMessagesList.scrollHeight;
+  }
+
+  async function openChatWithPeer(peerId, peerUsername) {
+    activeChatPeer = { id: Number(peerId), username: peerUsername };
+    unreadChatCounts.delete(Number(peerId));
+    renderFriendsState();
+
+    const disp = getDisplayName(peerId, peerUsername);
+    els.chatPeerAvatar.textContent = getAvatarInitial(disp);
+    els.chatPeerName.textContent = disp;
+    updateChatHeaderStatus();
+    els.chatTypingIndicator.classList.add('hidden');
+    els.chatOverlay.classList.remove('hidden');
+    await renderChatMessages();
+    await flushQueuedChatForPeer(peerId);
+
+    const f = friendsState.friends.find((x) => x.id === Number(peerId));
+    if (f?.online && currentUser.id < Number(peerId)) {
+      ensureChatDataChannel(Number(peerId), true).catch(() => {});
+    }
+  }
+
+  els.chatBackBtn.addEventListener('click', () => {
+    activeChatPeer = null;
+    els.chatOverlay.classList.add('hidden');
+  });
+
+  els.chatCallAudioBtn.addEventListener('click', () => {
+    if (!activeChatPeer) return;
+    const p = { ...activeChatPeer };
+    els.chatOverlay.classList.add('hidden');
+    activeChatPeer = null;
+    startOutgoingCall({ peerId: p.id, peerUsername: p.username, callType: 'audio' });
+  });
+
+  els.chatCallVideoBtn.addEventListener('click', () => {
+    if (!activeChatPeer) return;
+    const p = { ...activeChatPeer };
+    els.chatOverlay.classList.add('hidden');
+    activeChatPeer = null;
+    startOutgoingCall({ peerId: p.id, peerUsername: p.username, callType: 'video' });
+  });
+
+  let typingSignalTimer = null;
+  els.chatTextInput.addEventListener('input', () => {
+    if (!activeChatPeer) return;
+    wsSend({ type: 'chat-typing', toUserId: activeChatPeer.id, typing: true });
+    clearTimeout(typingSignalTimer);
+    typingSignalTimer = setTimeout(() => {
+      if (activeChatPeer) wsSend({ type: 'chat-typing', toUserId: activeChatPeer.id, typing: false });
+    }, 1500);
+  });
+
+  els.chatComposerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!activeChatPeer) return;
+    const text = els.chatTextInput.value.trim();
+    if (!text) return;
+    els.chatTextInput.value = '';
+
+    const peerId = activeChatPeer.id;
+    const msgId = `txt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const ts = Date.now();
+    const sent = wsSend({ type: 'chat-text', toUserId: peerId, msgId, text, ts });
+    await appendChatMessage(peerId, {
+      id: msgId,
+      mine: true,
+      kind: 'text',
+      text,
+      ts,
+      status: sent ? 'sent' : 'queued'
+    });
+    wsSend({ type: 'chat-typing', toUserId: peerId, typing: false });
+  });
+
+  async function handleIncomingChatText(msg) {
+    const peerId = Number(msg.fromUserId);
+    await appendChatMessage(peerId, {
+      id: msg.msgId || `in_${Date.now()}`,
+      mine: false,
+      kind: 'text',
+      text: msg.text,
+      ts: msg.ts || Date.now(),
+      status: 'received'
+    });
+    wsSend({ type: 'chat-ack', toUserId: peerId, msgId: msg.msgId });
+    if (!activeChatPeer || activeChatPeer.id !== peerId) {
+      unreadChatCounts.set(peerId, (unreadChatCounts.get(peerId) || 0) + 1);
+      renderFriendsState();
+      showToast(`💬 ${getDisplayName(peerId, msg.fromUsername)}: ${msg.text.slice(0, 40)}`);
+    }
+  }
+
+  // --- Unlimited Size WebRTC DataChannel File Transfer (Zero Server Bandwidth) ---
+  const incomingFileTransfers = new Map(); // transferId -> { peerId, fileId, fileName, fileSize, mimeType, receivedBytes, chunks: [] }
+
+  function setupDataChannelEvents(peerId, dc) {
+    const pState = chatPeersMap.get(peerId);
+    if (!pState) return;
+    dc.binaryType = 'arraybuffer';
+    dc.bufferedAmountLowThreshold = 262144;
+    pState.dc = dc;
+
+    dc.onopen = () => {
+      pState.ready = true;
+      updateChatHeaderStatus();
+    };
+    dc.onclose = () => {
+      pState.ready = false;
+      updateChatHeaderStatus();
+    };
+
+    dc.onmessage = async (ev) => {
+      if (typeof ev.data === 'string') {
+        let meta;
+        try { meta = JSON.parse(ev.data); } catch { return; }
+        if (meta.kind === 'file-meta') {
+          incomingFileTransfers.set(meta.fileId, {
+            peerId,
+            fileId: meta.fileId,
+            fileName: meta.fileName,
+            fileSize: meta.fileSize,
+            mimeType: meta.mimeType || 'application/octet-stream',
+            receivedBytes: 0,
+            chunks: []
+          });
+          await appendChatMessage(peerId, {
+            id: meta.msgId,
+            mine: false,
+            kind: 'file',
+            fileId: meta.fileId,
+            fileName: meta.fileName,
+            fileSize: meta.fileSize,
+            mimeType: meta.mimeType || 'application/octet-stream',
+            progress: 0,
+            ts: Date.now(),
+            status: 'received'
+          });
+        } else if (meta.kind === 'file-end') {
+          const tx = incomingFileTransfers.get(meta.fileId);
+          if (!tx) return;
+          incomingFileTransfers.delete(meta.fileId);
+          const fullBlob = new Blob(tx.chunks, { type: tx.mimeType });
+          await saveChatFileLocal(tx.fileId, {
+            fileId: tx.fileId,
+            fileName: tx.fileName,
+            mimeType: tx.mimeType,
+            size: fullBlob.size,
+            blob: fullBlob
+          });
+          await appendChatMessage(peerId, {
+            id: meta.msgId,
+            mine: false,
+            kind: 'file',
+            fileId: tx.fileId,
+            fileName: tx.fileName,
+            fileSize: tx.fileSize,
+            mimeType: tx.mimeType,
+            progress: 100,
+            ts: Date.now(),
+            status: 'received'
+          });
+          if (!activeChatPeer || activeChatPeer.id !== peerId) {
+            unreadChatCounts.set(peerId, (unreadChatCounts.get(peerId) || 0) + 1);
+            renderFriendsState();
+            showToast(`📎 ${tx.fileName}`);
+          }
+        }
+        return;
+      }
+
+      // Binary chunk payload: [4 bytes fileIdLen][fileId UTF-8][raw chunk bytes]
+      const buf = new Uint8Array(ev.data);
+      const idLen = buf[0] || 0;
+      if (buf.length < 1 + idLen) return;
+      const fileId = new TextDecoder().decode(buf.subarray(1, 1 + idLen));
+      const chunkBytes = buf.subarray(1 + idLen);
+      const tx = incomingFileTransfers.get(fileId);
+      if (!tx) return;
+      tx.chunks.push(chunkBytes);
+      tx.receivedBytes += chunkBytes.byteLength;
+
+      if (tx.fileSize > 0) {
+        const pct = Math.min(99, Math.round((tx.receivedBytes / tx.fileSize) * 100));
+        if (pct % 15 === 0) {
+          const list = await loadChatThreadLocal(peerId);
+          const item = list.find((m) => m.fileId === fileId);
+          if (item && item.progress !== pct) {
+            item.progress = pct;
+            await saveChatThreadLocal(peerId, list);
+            if (activeChatPeer?.id === peerId) renderChatMessages();
+          }
+        }
+      }
+    };
+  }
+
+  async function ensureChatDataChannel(peerId, createOfferNow) {
+    let pState = chatPeersMap.get(peerId);
+    if (pState?.dc && pState.dc.readyState === 'open') return pState.dc;
+
+    if (!pState) {
+      const iceServers = await getIceServers();
+      const pc = new RTCPeerConnection({ iceServers });
+      pState = { pc, dc: null, ready: false, pendingIce: [] };
+      chatPeersMap.set(peerId, pState);
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          wsSend({ type: 'chat-rtc-ice', toUserId: peerId, candidate: ev.candidate });
+        }
+      };
+      pc.ondatachannel = (ev) => setupDataChannelEvents(peerId, ev.channel);
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+          chatPeersMap.delete(peerId);
+          updateChatHeaderStatus();
+        }
+      };
+
+      if (createOfferNow) {
+        const dc = pc.createDataChannel('kbks-file', { ordered: true });
+        setupDataChannelEvents(peerId, dc);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        wsSend({ type: 'chat-rtc-offer', toUserId: peerId, sdp: pc.localDescription });
+      }
+    }
+
+    return new Promise((resolve, reject) => {
+      if (pState.dc && pState.dc.readyState === 'open') return resolve(pState.dc);
+      const timer = setTimeout(() => reject(new Error('P2P chat channel timeout')), 12000);
+      const check = setInterval(() => {
+        if (pState.dc && pState.dc.readyState === 'open') {
+          clearInterval(check);
+          clearTimeout(timer);
+          resolve(pState.dc);
+        }
+      }, 150);
+    });
+  }
+
+  async function handleChatRtcOffer(msg) {
+    const peerId = Number(msg.fromUserId);
+    if (chatPeersMap.has(peerId)) {
+      try { chatPeersMap.get(peerId).pc.close(); } catch {}
+      chatPeersMap.delete(peerId);
+    }
+    const iceServers = await getIceServers();
+    const pc = new RTCPeerConnection({ iceServers });
+    const pState = { pc, dc: null, ready: false, pendingIce: [] };
+    chatPeersMap.set(peerId, pState);
+
+    pc.onicecandidate = (ev) => {
+      if (ev.candidate) wsSend({ type: 'chat-rtc-ice', toUserId: peerId, candidate: ev.candidate });
+    };
+    pc.ondatachannel = (ev) => setupDataChannelEvents(peerId, ev.channel);
+
+    await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    while (pState.pendingIce.length > 0) {
+      await pc.addIceCandidate(new RTCIceCandidate(pState.pendingIce.shift())).catch(() => {});
+    }
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    wsSend({ type: 'chat-rtc-answer', toUserId: peerId, sdp: pc.localDescription });
+  }
+
+  async function handleChatRtcAnswer(msg) {
+    const pState = chatPeersMap.get(Number(msg.fromUserId));
+    if (!pState?.pc) return;
+    await pState.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    while (pState.pendingIce.length > 0) {
+      await pState.pc.addIceCandidate(new RTCIceCandidate(pState.pendingIce.shift())).catch(() => {});
+    }
+  }
+
+  async function handleChatRtcIce(msg) {
+    const pState = chatPeersMap.get(Number(msg.fromUserId));
+    if (!pState || !msg.candidate) return;
+    if (pState.pc.remoteDescription) {
+      await pState.pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
+    } else {
+      pState.pendingIce.push(msg.candidate);
+    }
+  }
+
+  els.chatFileInput.addEventListener('change', async (e) => {
+    if (!activeChatPeer) return;
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const peerId = activeChatPeer.id;
+    let dc;
+    try {
+      dc = await ensureChatDataChannel(peerId, true);
+    } catch {
+      showToast(t('offline'));
+      return;
+    }
+
+    const CHUNK_SIZE = 48 * 1024;
+    for (const file of files) {
+      const fileId = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      const msgId = `fm_${fileId}`;
+      await saveChatFileLocal(fileId, {
+        fileId,
+        fileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        blob: file
+      });
+      await appendChatMessage(peerId, {
+        id: msgId,
+        mine: true,
+        kind: 'file',
+        fileId,
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: file.type || 'application/octet-stream',
+        progress: 0,
+        ts: Date.now(),
+        status: 'sent'
+      });
+
+      dc.send(JSON.stringify({
+        kind: 'file-meta',
+        msgId,
+        fileId,
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: file.type || 'application/octet-stream'
+      }));
+
+      const idBytes = new TextEncoder().encode(fileId);
+      let offset = 0;
+      let lastUiPct = 0;
+      while (offset < file.size) {
+        if (dc.bufferedAmount > 512 * 1024) {
+          await new Promise((r) => {
+            dc.onbufferedamountlow = () => {
+              dc.onbufferedamountlow = null;
+              r();
+            };
+            setTimeout(r, 120);
+          });
+        }
+        const slice = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+        const packet = new Uint8Array(1 + idBytes.length + slice.byteLength);
+        packet[0] = idBytes.length;
+        packet.set(idBytes, 1);
+        packet.set(new Uint8Array(slice), 1 + idBytes.length);
+        dc.send(packet.buffer);
+        offset += slice.byteLength;
+
+        const pct = Math.min(99, Math.round((offset / Math.max(1, file.size)) * 100));
+        if (pct - lastUiPct >= 10) {
+          lastUiPct = pct;
+          await appendChatMessage(peerId, {
+            id: msgId,
+            mine: true,
+            kind: 'file',
+            fileId,
+            fileName: file.name,
+            fileSize: file.size,
+            mimeType: file.type || 'application/octet-stream',
+            progress: pct,
+            ts: Date.now(),
+            status: 'sent'
+          });
+        }
+      }
+
+      dc.send(JSON.stringify({ kind: 'file-end', msgId, fileId }));
+      await appendChatMessage(peerId, {
+        id: msgId,
+        mine: true,
+        kind: 'file',
+        fileId,
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: file.type || 'application/octet-stream',
+        progress: 100,
+        ts: Date.now(),
+        status: 'delivered'
+      });
+    }
+  });
+
+  async function exportChatFileToDevice(fileId) {
+    const rec = await loadChatFileLocal(fileId);
+    if (!rec?.blob) return;
+    const filename = rec.fileName || `kbks-file-${Date.now()}`;
+    const mime = rec.mimeType || 'application/octet-stream';
+
+    if (window.KBKSAndroid?.beginNativeFile) {
+      try {
+        const handle = window.KBKSAndroid.beginNativeFile(filename, mime);
+        if (handle) {
+          const CHUNK = 256 * 1024;
+          for (let off = 0; off < rec.blob.size; off += CHUNK) {
+            const slice = rec.blob.slice(off, off + CHUNK);
+            const b64 = await blobToBase64(slice);
+            window.KBKSAndroid.appendNativeFileChunk(handle, b64);
+          }
+          window.KBKSAndroid.finishNativeFile(handle, filename);
+          return;
+        }
+      } catch {}
+    }
+
+    const url = URL.createObjectURL(rec.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
   // --- Boot ---
   async function boot() {
     applyTheme(themePreference);
@@ -3705,6 +4611,31 @@
     renderMyTuneCard();
     loadApkDownloadCard();
     switchBottomTab('history');
+
+    // Auto-start APK download when launched from "Download Update" in default browser
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('autodownload') === '1' && !window.KBKSAndroid) {
+        const a = document.createElement('a');
+        a.href = '/download/apk';
+        a.download = 'KBKS-PK.apk';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    } catch {}
+
+    // Consume any pending call acceptance passed from Android overlay before checking pending-call
+    try {
+      const nativeAcceptId = window.KBKSAndroid?.consumePendingAcceptCallerId?.();
+      if (nativeAcceptId && nativeAcceptId > 0) {
+        autoAcceptFromUserId = Number(nativeAcceptId);
+        clearTimeout(autoAcceptExpireTimer);
+        autoAcceptExpireTimer = setTimeout(() => {
+          autoAcceptFromUserId = null;
+        }, 12000);
+      }
+    } catch {}
 
     if (!token) {
       showAuthScreen();
