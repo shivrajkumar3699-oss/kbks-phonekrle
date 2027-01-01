@@ -3032,7 +3032,7 @@
               });
             } catch {}
           }
-        }, 6500);
+        }, 3500);
       } else if (st === 'disconnected') {
         setCallUiStatus(t('reconnecting'));
       } else if (st === 'failed' && currentUser.id < entry.id) {
@@ -3128,7 +3128,7 @@
       if (!anyP2PConnected) {
         startMediaRelayFallback();
       }
-    }, 4500);
+    }, 2500);
   }
 
   function startMediaRelayFallback() {
@@ -3149,15 +3149,19 @@
     let ctx = null;
     let src = null;
     let proc = null;
+    let clonedAudioTrack = null;
     let videoTimer = null;
 
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) {
+      const audioTrack = localStream.getAudioTracks()[0];
+      if (Ctx && audioTrack) {
+        clonedAudioTrack = audioTrack.clone();
+        const relayStream = new MediaStream([clonedAudioTrack]);
         ctx = new Ctx();
         if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-        src = ctx.createMediaStreamSource(localStream);
-        proc = ctx.createScriptProcessor(2048, 1, 1);
+        src = ctx.createMediaStreamSource(relayStream);
+        proc = ctx.createScriptProcessor(1024, 1, 1);
         const targetRate = 8000;
         const step = Math.max(1, ctx.sampleRate / targetRate);
 
@@ -3209,6 +3213,7 @@
       if (videoTimer) clearInterval(videoTimer);
       try { proc?.disconnect(); } catch {}
       try { src?.disconnect(); } catch {}
+      try { clonedAudioTrack?.stop(); } catch {}
       try { ctx?.close(); } catch {}
     };
   }
@@ -3689,6 +3694,7 @@
       } catch {}
     }
     acquireWakeLock();
+    scheduleMediaRelayFallback();
 
     try {
       facingMode = 'user';
@@ -3763,12 +3769,12 @@
     if (!callState) return;
     stopOutgoingRingback();
     const entry = callState.peers.get(msg.fromUserId);
-    if (!entry?.pc) return;
+    if (!entry?.pc || entry.pc.signalingState === 'stable') return;
     clearTimeout(outgoingRingTimer);
     setCallUiStatus(t('connecting'));
+    scheduleMediaRelayFallback();
     await entry.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
     await flushPendingIceForEntry(entry);
-    scheduleMediaRelayFallback();
   }
 
   async function handleRenegotiate(msg) {

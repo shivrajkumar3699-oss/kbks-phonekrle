@@ -437,7 +437,7 @@ async function createAppServer(options = {}) {
     const stat = fs.statSync(apkPath);
     return res.json({
       available: true,
-      version: 'v0.3.1',
+      version: 'v0.3.2',
       filename: 'KBKS-PK.apk',
       sizeBytes: stat.size,
       url: '/download/apk'
@@ -550,6 +550,7 @@ async function createAppServer(options = {}) {
       ws.isAlive = true;
       if (msg.type === 'ping' || msg.type === 'sync-pending-call') {
         if (msg.type === 'ping') ws.send(JSON.stringify({ type: 'pong' }));
+        else ws.send(JSON.stringify({ type: 'sync-ack', ts: Date.now() }));
         const pendingForMe = pendingCalls.get(userId);
         if (pendingForMe && pendingForMe.expiresAt > Date.now()) {
           ws.send(

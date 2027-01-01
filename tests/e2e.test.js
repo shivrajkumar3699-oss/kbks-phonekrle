@@ -427,7 +427,7 @@ async function run() {
     const apkMeta = await jsonFetch(baseUrl, '/api/apk-info');
     assert.strictEqual(apkMeta.status, 200);
     assert.strictEqual(apkMeta.data.available, true);
-    assert.strictEqual(apkMeta.data.version, 'v0.3.1');
+    assert.strictEqual(apkMeta.data.version, 'v0.3.2');
     assert(apkMeta.data.sizeBytes > 1000000, 'Expected APK size > 1MB');
     const apkRes = await fetch(`${baseUrl}/download/apk`, { method: 'HEAD' });
     assert.strictEqual(apkRes.status, 200);
